@@ -1,0 +1,27 @@
+name: Validate game runtime assembly
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  assemble:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2025
+            shell: pwsh
+            command: '& ".\scripts\bootstrap.ps1" -SetupOnly'
+          - os: macos-15
+            shell: bash
+            command: 'bash scripts/bootstrap.sh --setup-only'
+          - os: ubuntu-24.04
+            shell: bash
+            command: 'bash scripts/bootstrap.sh --setup-only'
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble IKEMEN-GO runtime (without opening GUI)
+        shell: ${{ matrix.shell }}
+        run: ${{ matrix.command }}

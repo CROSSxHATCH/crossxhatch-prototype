@@ -1,0 +1,20 @@
+# Generated engine and runtime
+/.cache/
+/.engine/
+/.runtime/
+/dist/
+
+# Local workspace settings
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.vs/
+
+# Temporary editor and backup files
+*.bak
+*.tmp
+*~
+
+# Logs
+*.log
