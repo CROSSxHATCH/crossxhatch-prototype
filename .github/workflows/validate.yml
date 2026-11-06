@@ -1,27 +1,66 @@
-name: Validate game runtime assembly
+name: Validate Build
+
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
+  assets:
+    name: Check game asset references
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out game files
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate asset references and filename case
+        run: python scripts/validate_assets.py
+
   assemble:
+    name: Assemble runtime (${{ matrix.target }})
+    needs: assets
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: windows-2025
+          - target: windows-x64
+            os: windows-2025
             shell: pwsh
             command: '& ".\scripts\bootstrap.ps1" -SetupOnly'
-          - os: macos-15
+
+          - target: macos-arm64
+            os: macos-15
             shell: bash
             command: 'bash scripts/bootstrap.sh --setup-only'
-          - os: ubuntu-24.04
+
+          - target: linux-x64
+            os: ubuntu-24.04
             shell: bash
             command: 'bash scripts/bootstrap.sh --setup-only'
+
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - name: Assemble IKEMEN-GO runtime (without opening GUI)
+      - name: Check out game files
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Assemble IKEMEN-GO without opening GUI
         shell: ${{ matrix.shell }}
         run: ${{ matrix.command }}
