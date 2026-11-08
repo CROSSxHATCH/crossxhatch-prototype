@@ -114,14 +114,13 @@ mv "$NEW_MANIFEST" "$MANIFEST"
 echo "Game ready: $RUN"
 if [[ $SETUP_ONLY -eq 1 ]]; then exit 0; fi
 
-ENGINE_ARGS=()
+MOTIF=""
 if [[ -f "$ROOT/motif-path.txt" ]]; then
   MOTIF="$(tr -d '\r\n' < "$ROOT/motif-path.txt")"
   if [[ -n "$MOTIF" ]]; then
     [[ "$MOTIF" == data/* && "$MOTIF" != *..* && -f "$RUN/$MOTIF" ]] || {
       echo "Invalid motif-path.txt: $MOTIF" >&2; exit 1;
     }
-    ENGINE_ARGS=(-r "$MOTIF")
   fi
 fi
 
@@ -129,9 +128,17 @@ if [[ "$TARGET" == macos ]]; then
   APP="$RUN/I.K.E.M.E.N-Go.app/Contents/MacOS"
   chmod u+x "$APP/bundle_run.sh" "$APP/Ikemen_GO_MacOSARM"
   cd "$RUN"
-  exec "$APP/bundle_run.sh" "${ENGINE_ARGS[@]}"
+  if [[ -n "$MOTIF" ]]; then
+    exec "$APP/bundle_run.sh" -r "$MOTIF"
+  else
+    exec "$APP/bundle_run.sh"
+  fi
 else
   chmod u+x "$RUN/Ikemen_GO_Linux"
   cd "$RUN"
-  exec ./Ikemen_GO_Linux "${ENGINE_ARGS[@]}"
+  if [[ -n "$MOTIF" ]]; then
+    exec ./Ikemen_GO_Linux -r "$MOTIF"
+  else
+    exec ./Ikemen_GO_Linux
+  fi
 fi
