@@ -4,7 +4,12 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SETUP_ONLY=0
 if [[ "${1:-}" == "--setup-only" ]]; then SETUP_ONLY=1; shift; fi
-if [[ $# -ne 0 ]]; then echo "Usage: $0 [--setup-only]" >&2; exit 2; fi
+if [[ $SETUP_ONLY -eq 0 && "${1:-}" == "--" ]]; then
+  shift
+elif [[ $# -ne 0 ]]; then
+  echo "Usage: $0 [--setup-only | -- <engine arguments>]" >&2
+  exit 2
+fi
 
 case "$(uname -s):$(uname -m)" in
   Darwin:arm64|Darwin:aarch64) TARGET=macos ;;
@@ -124,21 +129,15 @@ if [[ -f "$ROOT/motif-path.txt" ]]; then
   fi
 fi
 
+if [[ -n "$MOTIF" ]]; then set -- -r "$MOTIF" "$@"; fi
+
 if [[ "$TARGET" == macos ]]; then
   APP="$RUN/I.K.E.M.E.N-Go.app/Contents/MacOS"
   chmod u+x "$APP/bundle_run.sh" "$APP/Ikemen_GO_MacOSARM"
   cd "$RUN"
-  if [[ -n "$MOTIF" ]]; then
-    exec "$APP/bundle_run.sh" -r "$MOTIF"
-  else
-    exec "$APP/bundle_run.sh"
-  fi
+  exec "$APP/bundle_run.sh" "$@"
 else
   chmod u+x "$RUN/Ikemen_GO_Linux"
   cd "$RUN"
-  if [[ -n "$MOTIF" ]]; then
-    exec ./Ikemen_GO_Linux -r "$MOTIF"
-  else
-    exec ./Ikemen_GO_Linux
-  fi
+  exec ./Ikemen_GO_Linux "$@"
 fi
