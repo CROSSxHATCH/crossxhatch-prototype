@@ -70,7 +70,7 @@ title.bgm.loop = 1        ;Set to 0 to prevent looping
 title.bgm.loopstart =
 title.bgm.loopend =
   ;Music to play at char select screen.
-select.bgm = sound/Select.mp3
+select.bgm = sound/character_select_try_5.wav
 select.bgm.volume = 100
 select.bgm.loop = 1
 select.bgm.loopstart =
