@@ -1,0 +1,29 @@
+; Idle
+[Begin Action 0]
+0,0, 0,0, 1
+
+; Placeholder cast. The helper spawns on the fifth element.
+[Begin Action 1000]
+Clsn2Default: 1
+  Clsn2[0] = -15, -88, 16, 0
+0,0, 0,0, 3
+0,0, 0,0, 3
+0,0, 0,0, 3
+0,0, 0,0, 3
+0,0, 0,0, 18
+
+; Fireball collision. The traveling sprite comes from the helper's Explod.
+[Begin Action 1005]
+Clsn1Default: 1
+  Clsn1[0] = -11, -10, 13, 10
+Clsn2Default: 1
+  Clsn2[0] = -11, -10, 13, 10
+-1,0, 0,0, -1
+
+; Contact recovery while the hit or guard spark plays.
+[Begin Action 1006]
+-1,0, 0,0, 8
+
+; Clash recovery while the clash effect plays.
+[Begin Action 1007]
+-1,0, 0,0, 14

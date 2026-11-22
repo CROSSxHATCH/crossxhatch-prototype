@@ -203,6 +203,7 @@ var(0) = 1
 type = ChangeState
 value = 1000
 triggerall = command = "S"
+triggerall = NumHelper(1005) = 0
 trigger1 = statetype != A
 trigger1 = var(0) = 1
 
