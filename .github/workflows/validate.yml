@@ -62,5 +62,4 @@ jobs:
           lfs: true
 
       - name: Assemble IKEMEN-GO without opening GUI
-        shell: ${{ matrix.shell }}
         run: ${{ matrix.command }}
