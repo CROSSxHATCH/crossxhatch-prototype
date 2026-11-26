@@ -1,5 +1,7 @@
 ; Idle
 [Begin Action 0]
+Clsn2Default: 1
+  Clsn2[0] = -15, -88, 16, 0
 0,0, 0,0, 1
 
 ; Placeholder cast. The helper spawns on the fifth element.
@@ -27,3 +29,44 @@ Clsn2Default: 1
 ; Clash recovery while the clash effect plays.
 [Begin Action 1007]
 -1,0, 0,0, 14
+; Super 
+[Begin Action 3000]
+Clsn2Default: 1
+  Clsn2[0] = -15, -88, 16, 0
+0,0, 0,0, 5
+0,0, 0,0, 5, , , 1,1, 30
+0,0, -28,-34, 5, , , 1,1, 270
+0,0, 0,0, 5, H
+0,0, 0,0, 5, , , 1,1, 40
+0,0, -2,-78, 5, V
+0,0, 22,-16, 5, , , 1,1, 60
+0,0, -11,-79, 5, HV, , 1,0.75, 30
+0,0, 0,0, 5, H, , 1,0.5, 330
+0,0, 0,0, 5, , , 1,1.5
+0,0, 27,-19, 5, H, , 1,1, 40
+0,0, 0,0, 5, H
+; Super Helper 1
+[Begin Action 3005]
+Clsn2Default: 1
+  Clsn2[0] = -37, -78, 19, 2
+3005,0, 0,0, 30
+LoopStart
+3005,0, 5,0, 4
+3005,0, -5,0, 4
+; Super Helper 2
+[Begin Action 3006]
+Clsn1: 1
+  Clsn1[0] = -18, -19, 16, 16
+Interpolate Scale
+3006,0, 0,0, 10, , , 0.5,0.5
+Clsn1: 1
+  Clsn1[0] = -38, -39, 33, 30
+Interpolate Scale
+3006,0, 0,0, 10
+Clsn1: 1
+  Clsn1[0] = -61, -59, 47, 49
+Interpolate Scale
+3006,0, 0,0, 10, , , 1.5,1.5
+Clsn1: 1
+  Clsn1[0] = -61, -59, 47, 49
+3006,0, 0,0, -1, , , 1.5,1.5

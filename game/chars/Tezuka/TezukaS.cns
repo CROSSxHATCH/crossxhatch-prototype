@@ -66,7 +66,7 @@ trigger1 = animelem = 5
 persistent = 0
 name = "Fireball"
 helpertype = normal
-ID = 1005
+ID = 3005
 stateno = 1005
 pos = 58,-68
 postype = P1
