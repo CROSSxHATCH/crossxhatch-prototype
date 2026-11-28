@@ -65,7 +65,6 @@ type = Helper
 trigger1 = animelem = 5
 persistent = 0
 name = "Fireball"
-helpertype = normal
 ID = 3005
 stateno = 1005
 pos = 58,-68
@@ -106,7 +105,6 @@ id = 1005
 postype = p1
 bindtime = -1
 removetime = -1
-removeonchangestate = 1
 scale = .25,.25
 sprpriority = 4
 ownpal = 1
@@ -218,7 +216,6 @@ trigger1 = anim = 1006
 trigger1 = animtime = 0
 trigger2 = frontedgedist <= -40
 trigger3 = time >= 180
-removeexplods = 1
 
 ;-----------------------------------------------------------------------------------------
 ; Fireball destroyed by opponent projectile
@@ -251,4 +248,3 @@ ownpal = 1
 [State 1006, DestroySelf]
 type = DestroySelf
 trigger1 = animtime = 0
-removeexplods = 1

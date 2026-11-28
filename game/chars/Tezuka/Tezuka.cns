@@ -29,8 +29,8 @@ shadowoffset = 0
 draw.offset = 0,0
 
 [Velocity]
-walk.fwd  = 4.6
-walk.back = -4.4
+walk.fwd  = 3.6
+walk.back = -3.4
 run.fwd  = 6.6, 0
 run.back = -6.5,-2.8
 jump.neu = 0,-8.4
@@ -50,7 +50,7 @@ air.gethit.airrecover.up = -2
 air.gethit.airrecover.down = 2
 
 [Movement]
-airjump.num = 0
+airjump.num = 1
 airjump.height = 35
 yaccel = .45
 stand.friction = .85

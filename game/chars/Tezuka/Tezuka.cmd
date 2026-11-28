@@ -361,7 +361,10 @@ trigger2 = var(5) = 1
 type = ChangeState
 value = 610
 triggerall = command = "H"
+trigger1 = stateno != 610
 trigger1 = statetype = A
 trigger1 = ctrl
 trigger2 = (stateno = 600)
 trigger2 = var(5) = 1
+trigger3 = stateno = 610
+trigger3 = time > 19
