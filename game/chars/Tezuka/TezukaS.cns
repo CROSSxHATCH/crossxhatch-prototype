@@ -108,6 +108,12 @@ size.yscale = .5
 size.air.back = 8
 size.air.front = 8
 
+[State 1000, VarSet]
+type = VarSet
+trigger1 = animelem = 2
+v = 5
+value = 1
+
 [State 1000, ChangeState]
 type = ChangeState
 trigger1 = Animtime = 0
