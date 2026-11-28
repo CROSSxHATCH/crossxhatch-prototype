@@ -200,9 +200,9 @@ value = 3000
 triggerall = (command = "S") && ((command = "L") || (command = "H"))
 triggerall = power >= 1000
 triggerall = numhelper(3005) = 0
-trigger1 = statetype != A
+triggerall = statetype != A
 trigger1 = var(0) = 1
-trigger2 = stateno = [1000,1999]
+trigger2 = stateno = [1000,2999]
 trigger2 = var(5) = 1
 
 ;==================================================================================================
