@@ -12,9 +12,9 @@
 	boundleft= -320
 	boundright= 320
 	boundhigh= -360
-	boundlow=12;  =0
+	boundlow=0;  =0
 	verticalfollow=1
-	tension=100;50
+	tension=50;50
 	floortension=150
 
 	;;--- * v1.1 (zoom) *---
@@ -52,11 +52,13 @@
 	botscale=1.2
 
 [Bound]
-	screenleft=15
-	screenright=15
+	screenleft=35
+	screenright=35
 
 [StageInfo]
-	zoffset=215
+    localcoord = 432, 243
+    portraitscale = 1.35
+	zoffset=220
 	autoturn=1
 	resetBG=0
 
@@ -71,7 +73,7 @@
 
 [Music]
 	bgmusic=sound/kether2.mp3
-	bgvolume=0
+	bgmvolume=60
 
 
 
