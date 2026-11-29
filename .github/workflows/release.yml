@@ -1,0 +1,133 @@
+name: Build Release Packages
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Package ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: windows-x64
+            os: windows-2025
+            platform: windows
+            assemble: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/bootstrap.ps1 -SetupOnly
+          - target: macos-arm64
+            os: macos-15
+            platform: macos
+            assemble: bash scripts/bootstrap.sh --setup-only
+          - target: linux-x64
+            os: ubuntu-24.04
+            platform: linux
+            assemble: bash scripts/bootstrap.sh --setup-only
+
+    steps:
+      - name: Check out game files
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Assemble playable runtime
+        shell: bash
+        run: ${{ matrix.assemble }}
+
+      - name: Create standalone archive
+        shell: bash
+        env:
+          BUILD_PLATFORM: ${{ matrix.platform }}
+          BUILD_TARGET: ${{ matrix.target }}
+        run: |
+          python - <<'PY'
+          import os
+          import shlex
+          import tarfile
+          import zipfile
+          from pathlib import Path
+
+          platform = os.environ["BUILD_PLATFORM"]
+          target = os.environ["BUILD_TARGET"]
+          version = Path("engine-version.txt").read_text().strip()
+          runtime = Path(".runtime") / version / platform
+          output = Path("dist")
+          output.mkdir(exist_ok=True)
+
+          motif_file = Path("motif-path.txt")
+          motif = motif_file.read_text(encoding="utf-8").replace("\r", "").replace("\n", "") if motif_file.is_file() else ""
+          if motif and (
+              not motif.startswith("data/")
+              or ".." in motif
+              or not (runtime / motif).is_file()
+          ):
+              raise SystemExit(f"Invalid motif-path.txt: {motif}")
+
+          if platform == "windows":
+              engine = "Ikemen_GO.exe"
+              launcher = runtime / "Run CrossHatch.cmd"
+              motif_args = ' -r "' + motif.replace("%", "%%") + '"' if motif else ""
+              launcher.write_bytes(
+                  ('@echo off\r\nsetlocal DisableDelayedExpansion\r\n'
+                   'cd /d "%~dp0" || exit /b 1\r\n'
+                   f'"{engine}"{motif_args}\r\n').encode("utf-8")
+              )
+          else:
+              if platform == "macos":
+                  app = "I.K.E.M.E.N-Go.app/Contents/MacOS"
+                  engine = f"{app}/bundle_run.sh"
+                  binary = runtime / app / "Ikemen_GO_MacOSARM"
+                  binary.chmod(binary.stat().st_mode | 0o111)
+                  launcher = runtime / "Run CrossHatch.command"
+              else:
+                  engine = "Ikemen_GO_Linux"
+                  launcher = runtime / "run-crosshatch.sh"
+              motif_args = " -r " + shlex.quote(motif) if motif else ""
+              launcher.write_text(
+                  '#!/usr/bin/env bash\nset -e\ncd -- "$(dirname -- "$0")"\n'
+                  f'exec "./{engine}"{motif_args} "$@"\n',
+                  encoding="utf-8",
+              )
+              launcher.chmod(0o755)
+              executable = runtime / engine
+              executable.chmod(executable.stat().st_mode | 0o111)
+
+          if not (runtime / engine).is_file():
+              raise SystemExit(f"Missing engine launcher: {runtime / engine}")
+
+          excluded = {".base-ready", ".game-overlay-manifest", "save"}
+
+          def include(relative):
+              return (
+                  relative.parts[0] not in excluded
+                  and ".DS_Store" not in relative.parts
+              )
+
+          if platform == "windows":
+              with zipfile.ZipFile(output / f"CrossHatch-{target}.zip", "w", zipfile.ZIP_DEFLATED) as archive:
+                  for path in sorted(runtime.rglob("*")):
+                      relative = path.relative_to(runtime)
+                      if include(relative):
+                          archive.write(path, Path("CrossHatch") / relative)
+          else:
+              def archive_filter(member):
+                  relative = Path(member.name).parts[1:]
+                  return member if not relative or include(Path(*relative)) else None
+
+              # Preserve executable permissions and bundle symlinks.
+              with tarfile.open(output / f"CrossHatch-{target}.tar.gz", "w:gz") as archive:
+                  archive.add(runtime, arcname="CrossHatch", filter=archive_filter)
+          PY
+
+      - name: Upload release package
+        uses: actions/upload-artifact@v4
+        with:
+          name: CrossHatch-${{ matrix.target }}
+          path: dist/CrossHatch-${{ matrix.target }}.*
+          if-no-files-found: error
+          compression-level: 0
