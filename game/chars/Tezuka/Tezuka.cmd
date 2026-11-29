@@ -30,6 +30,13 @@ command = F,F
 time = 10
 
 [Command]
+name = "meterdash"
+command = F,F
+time = 15
+buffer.time = 4
+buffer.hitpause = 1
+
+[Command]
 name = "BB"
 command = B,B
 time = 10
@@ -278,6 +285,18 @@ trigger1 = ctrl
 trigger2 = power >= 500
 trigger2 = var(5) = 1
 trigger2 = (stateno = [200,499]) || (stateno = [800,899])
+
+;---------------------------------------------------------------------------
+;Meter Dash Cancel
+[State -1, Meter Dash Cancel]
+type = ChangeState
+triggerall = command = "meterdash"
+triggerall = power >= 500
+triggerall = var(2) = 0
+trigger1 = movetype = A
+trigger1 = !ctrl
+trigger1 = MoveContact > 0
+value = 940
 
 ;---------------------------------------------------------------------------
 ;Dash Back

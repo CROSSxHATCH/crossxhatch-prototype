@@ -43,7 +43,7 @@ airjump.back = -2.55
 airjump.fwd = 2.5
 air.gethit.groundrecover = 0,-3.5
 air.gethit.airrecover.mul = .5,.2
-air.gethit.airrecover.add = 0,-4.5 
+air.gethit.airrecover.add = 0,-4.5
 air.gethit.airrecover.back = -5
 air.gethit.airrecover.fwd = 5
 air.gethit.airrecover.up = -2
@@ -449,6 +449,25 @@ value = 0
 ctrl = 1
 
 ;---------------------------------------------------------------------------
+; Meter Dash Cancel
+[Statedef 940]
+type = U
+movetype = I
+physics = N
+ctrl = 0
+poweradd = -500
+
+[State 940, Dash Cancel Sound]
+type = PlaySnd
+trigger1 = Time = 0
+value = 0,4
+
+[State 940, Forward Dash]
+type = ChangeState
+trigger1 = Time = 0
+value = ifelse(StateType = A, 110, 100)
+
+;---------------------------------------------------------------------------
 ; States that are always executed (use statedef -2)
 ;---------------------------------------------------------------------------
 [Statedef -2]
@@ -481,7 +500,7 @@ value = -1
 
 [State -2, NotHitBy]
 type = NotHitBy
-trigger1 = var(10) < 0 
+trigger1 = var(10) < 0
 value = SCA,NT
 time = 1
 
