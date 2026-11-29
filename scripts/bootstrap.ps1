@@ -1,6 +1,18 @@
 # Windows x64 bootstrap / launcher. Uses only built-in Windows PowerShell.
-param([switch]$SetupOnly)
 $ErrorActionPreference = 'Stop'
+$setupOnly = $false
+$engineArgs = @()
+if ($args.Count -gt 0) {
+    if ($args.Count -eq 1 -and $args[0] -ieq '-SetupOnly') {
+        $setupOnly = $true
+    } elseif ($args[0] -ceq '--') {
+        $engineArgs = @($args | Select-Object -Skip 1)
+    } else {
+        [Console]::Error.WriteLine('Usage: bootstrap.ps1 [-SetupOnly | -- <engine arguments>]')
+        exit 2
+    }
+}
+
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $game = Join-Path $root 'game'
 $version = (Get-Content (Join-Path $root 'engine-version.txt') -Raw).Trim()
@@ -101,19 +113,18 @@ foreach ($relative in $current.Keys) {
 }
 $current.Keys | Sort-Object | Set-Content -LiteralPath $manifest -Encoding UTF8
 Write-Host "Game ready: $runtime"
-if ($SetupOnly) { exit 0 }
+if ($setupOnly) { exit 0 }
 
-$engineArgs = @()
 $motifConfig = Join-Path $root 'motif-path.txt'
 if (Test-Path -LiteralPath $motifConfig -PathType Leaf) {
     $motif = [string](Get-Content -LiteralPath $motifConfig -Raw)
-    $motif = $motif.Trim()
+    $motif = $motif.Replace("`r", '').Replace("`n", '')
     if ($motif) {
         if (!$motif.StartsWith('data/') -or $motif.Contains('..') -or
             !(Test-Path -LiteralPath (Join-Path $runtime $motif) -PathType Leaf)) {
             throw "Invalid motif-path.txt: $motif"
         }
-        $engineArgs = @('-r', $motif)
+        $engineArgs = @('-r', $motif) + $engineArgs
     }
 }
 
