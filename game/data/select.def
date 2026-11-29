@@ -196,7 +196,17 @@ Tezuka
 kfm_zss, stages/kfm.def
 kfm720, stages/kfm.def, order=0
 kfm_zaxis, stages/kfm.def, order=0
+dummyslot
+dummyslot
+dummyslot
+
+; Bottom row:
+dummyslot
+fake-roster/paintbrush.def, hoveronly=1
+fake-roster/spray.def, hoveronly=1
 randomselect
+fake-roster/charcoal.def, hoveronly=1
+fake-roster/hunk.def, hoveronly=1
 
 ;-------------------------------------------------------------------------------
 [ExtraStages]

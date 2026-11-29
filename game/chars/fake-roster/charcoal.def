@@ -1,0 +1,9 @@
+[Info]
+name = "Charcoal"
+displayname = "Charcoal"
+mugenversion = 1.0
+localcoord = 1280,960
+
+[Files]
+sprite = charcoal.sff
+anim = idle.air

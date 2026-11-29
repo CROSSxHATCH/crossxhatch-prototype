@@ -1,0 +1,9 @@
+[Info]
+name = "Paintbrush"
+displayname = "Paintbrush"
+mugenversion = 1.0
+localcoord = 1280,960
+
+[Files]
+sprite = paintbrush.sff
+anim = idle.air
