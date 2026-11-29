@@ -193,12 +193,12 @@
  ;Insert your characters below.
 
 Tezuka
+dummyslot
+dummyslot
+dummyslot
+dummyslot
+dummyslot
 kfm_zss, stages/kfm.def
-kfm720, stages/kfm.def, order=0
-kfm_zaxis, stages/kfm.def, order=0
-dummyslot
-dummyslot
-dummyslot
 
 ; Bottom row:
 dummyslot
@@ -207,6 +207,9 @@ fake-roster/spray.def, hoveronly=1
 randomselect
 fake-roster/charcoal.def, hoveronly=1
 fake-roster/hunk.def, hoveronly=1
+
+;kfm720, stages/kfm.def, order=0
+;kfm_zaxis, stages/kfm.def, order=0
 
 ;-------------------------------------------------------------------------------
 [ExtraStages]
