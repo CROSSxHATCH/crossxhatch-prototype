@@ -549,6 +549,25 @@ ignorehitpause = 1
 
 [Statedef -3]
 
+[State -3, Dash Cancel Trail]
+type = Explod
+triggerall = PrevStateNo = 940
+triggerall = StateNo = 100 || StateNo = 110
+triggerall = Time < 12
+trigger1 = Time % 2 = 1
+anim = Anim
+postype = P1
+pos = -6, 0
+bindtime = 0
+scale = Const(Size.XScale) * .82, Const(Size.YScale) * .82
+sprpriority = -2
+removetime = 16
+trans = addalpha
+alpha = 128, 256
+interpolation.time = 15
+interpolation.alpha = 0, 256
+shader = "tezuka_dash_trail"
+
 ;This controller plays a sound everytime KFM lands from a jump, or
 ;from his back-dash.
 [State -3, Landing Sound]

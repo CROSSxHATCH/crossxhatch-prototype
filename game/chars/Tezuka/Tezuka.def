@@ -23,6 +23,9 @@ ai      = Tezuka.ai
 movelist = Tezuka.dat
 trials	= TezukaT.def
 
+[Shaders]
+tezuka_dash_trail = dash-trail.frag
+
 [Palette Keymap]
 x = 4
 y = 5
