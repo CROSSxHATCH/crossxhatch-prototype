@@ -25,19 +25,19 @@ command.buffer.time = 1
 ;Motion Only Inputs
 ;==================================================================================================
 [Command]
-name = "FF"     
+name = "FF"
 command = F,F
 time = 10
 
 [Command]
-name = "BB"     
+name = "BB"
 command = B,B
 time = 10
 
 [Command]
-name = "DU"     
+name = "DU"
 command = $D,/$U
-time = 7
+time = 8
 
 ;==================================================================================================
 ;Button Only Inputs
