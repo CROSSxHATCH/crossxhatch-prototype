@@ -5,11 +5,11 @@
 ;Move Name here
 ;	Move usage here
 ;X+S
-[StateDef 3000]   
-type = S          
-movetype = A      
-physics = S       
-anim = 3000             
+[StateDef 3000]
+type = S
+movetype = A
+physics = S
+anim = 3000
 ctrl = 0
 poweradd = -1000
 juggle = 0
@@ -25,7 +25,7 @@ pos = 0,-55
 darken = 1
 p2defmul = 0
 unhittable = 1
-movetime = 50 
+movetime = 50
 
 [State 3000, Punish Counter State Set]
 type = VarSet
@@ -37,7 +37,7 @@ value = 1
 type = VarSet
 trigger1 = time = 0
 v = 4
-value = 0    
+value = 0
 
 [State 3000, Counter Hit Set]
 type = VarSet
@@ -56,25 +56,25 @@ value = 2
 type = VarSet
 trigger1 = time = 0
 v = 5
-value = 0      
+value = 0
 
 [State 3000, Hit Connect]
 type = VarSet
 trigger1 = movecontact = 1
 v = 5
-value = 1 
-ignorehitpause = 1 
+value = 1
+ignorehitpause = 1
 
 [State 3000, Move Counter]
 type = VarAdd
 trigger1 = time = 0
 v = 6
-value = 1     
+value = 1
 
 [State 3000, PlaySnd]
 type = PlaySnd
 trigger1 = time = 0
-value = F1,0
+value = 50001,3
 channel = 1
 freqmul = 1.0
 loop = 0
@@ -109,11 +109,11 @@ ctrl = 1
 ;Move Name here
 ;	Move usage here
 ;X+S - Projectile Source
-[StateDef 3005]   
-type = S          
-movetype = A      
-physics = S       
-anim = 3005          
+[StateDef 3005]
+type = S
+movetype = A
+physics = S
+anim = 3005
 ctrl = 0
 poweradd = 0
 juggle = 0
@@ -156,11 +156,11 @@ trigger2 = parent,stateno = 3110
 ;Move Name here
 ;	Move usage here
 ;X+S - Projectile
-[StateDef 3006]   
-type = A          
-movetype = A      
-physics = N       
-anim = 3006          
+[StateDef 3006]
+type = A
+movetype = A
+physics = N
+anim = 3006
 ctrl = 0
 poweradd = 0
 juggle = 0
@@ -193,7 +193,7 @@ air.hittime = 20
 down.hittime = 20
 guard.hittime = 20
 guard.ctrltime = 20
-airguard.ctrltime = 20 
+airguard.ctrltime = 20
 guard.dist = 120
 ground.velocity = -5
 air.velocity = -3.5,-2.5
@@ -231,7 +231,7 @@ ignorehitpause = 1
 [State 3006, VelSet]
 type = VelSet
 trigger1 = time = 0
-x = 9.5 
+x = 9.5
 
 [State 3006, VelAdd]
 type = VelAdd
@@ -248,11 +248,11 @@ trigger2 = root,stateno = 3110
 ;Super 2
 ;	Move usage here
 ;6X+S - Start Up
-[StateDef 3100]   
-type = S          
-movetype = A      
-physics = N       
-anim = 3100             
+[StateDef 3100]
+type = S
+movetype = A
+physics = N
+anim = 3100
 ctrl = 0
 poweradd = -1000
 juggle = 0
@@ -274,7 +274,7 @@ pos = 0,-55
 darken = 1
 p2defmul = 0
 unhittable = 1
-movetime = 50 
+movetime = 50
 
 [State 3100, VelSet]
 type = VelSet
@@ -292,7 +292,7 @@ value = 1
 type = VarSet
 trigger1 = time = 0
 v = 4
-value = 0    
+value = 0
 
 [State 210, Counter Hit Set]
 type = VarSet
@@ -311,32 +311,32 @@ value = 2
 type = VarSet
 trigger1 = time = 0
 v = 5
-value = 0      
+value = 0
 
 [State 210, Hit Connect]
 type = VarSet
 trigger1 = movecontact = 1
 v = 5
-value = 1 
-ignorehitpause = 1 
+value = 1
+ignorehitpause = 1
 
 [State 210, Move Counter]
 type = VarAdd
 trigger1 = time = 0
 v = 6
-value = 1     
+value = 1
 
 [State 210, Damage Scaling]
 type = VarAdd
 trigger1 = time = 0
 trigger1 = var(6) > 3
 v = 9
-value = Var(9)*.90   
-  
+value = Var(9)*.90
+
 [State 210, PlaySnd]
 type = PlaySnd
 trigger1 = time = 0
-value = F1,0
+value = 0,2
 channel = 1
 freqmul = 1.0
 loop = 0
@@ -370,7 +370,7 @@ air.hittime = 60
 down.hittime = 60
 guard.hittime = 10
 guard.ctrltime = 10
-airguard.ctrltime = 10 
+airguard.ctrltime = 10
 guard.dist = 120
 ground.velocity = 0,0
 air.velocity = 0,-0
@@ -420,11 +420,11 @@ ctrl = 1
 ;Standing H
 ;	Move usage here
 ;6X+S - Connect
-[StateDef 3110]   
-type = S          
-movetype = A      
-physics = N       
-anim = 3110             
+[StateDef 3110]
+type = S
+movetype = A
+physics = N
+anim = 3110
 ctrl = 0
 poweradd = 0
 juggle = 0
@@ -448,7 +448,7 @@ value = 1
 type = VarSet
 trigger1 = time = 0
 v = 4
-value = 0    
+value = 0
 
 [State 3110, Counter Hit Set]
 type = VarSet
@@ -467,32 +467,32 @@ value = 2
 type = VarSet
 trigger1 = time = 0
 v = 5
-value = 0      
+value = 0
 
 [State 3110, Hit Connect]
 type = VarSet
 trigger1 = movecontact = 1
 v = 5
-value = 1 
-ignorehitpause = 1 
+value = 1
+ignorehitpause = 1
 
 [State 3110, Move Counter]
 type = VarAdd
 trigger1 = time = 0
 v = 6
-value = 1     
+value = 1
 
 [State 3110, Damage Scaling]
 type = VarAdd
 trigger1 = time = 0
 trigger1 = var(6) > 3
 v = 9
-value = Var(9)*.90   
-  
+value = Var(9)*.90
+
 [State 3110, PlaySnd]
 type = PlaySnd
 trigger1 = time = 0
-value = F1,0
+value = 5001,3
 channel = 1
 freqmul = 1.0
 loop = 0
@@ -528,7 +528,7 @@ air.hittime = 11
 down.hittime = 11
 guard.hittime = 8
 guard.ctrltime = 8
-airguard.ctrltime = 8 
+airguard.ctrltime = 8
 guard.dist = 120
 ground.velocity = 0,0
 air.velocity = 0,0
@@ -585,7 +585,7 @@ air.hittime = 11
 down.hittime = 11
 guard.hittime = 8
 guard.ctrltime = 8
-airguard.ctrltime = 8 
+airguard.ctrltime = 8
 guard.dist = 120
 ground.velocity = 0,0
 air.velocity = 0,0
@@ -650,7 +650,7 @@ air.hittime = 20
 down.hittime = 20
 guard.hittime = 12
 guard.ctrltime = 12
-airguard.ctrltime = 12 
+airguard.ctrltime = 12
 guard.dist = 120
 ground.velocity = -0,-12.5
 air.velocity = -0,-12.5

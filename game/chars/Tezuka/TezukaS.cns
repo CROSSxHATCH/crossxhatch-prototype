@@ -60,7 +60,7 @@ value = 1
 [State 1000, PlaySnd]
 type = PlaySnd
 trigger1 = time = 0
-value = F1,0
+value = 0,0
 channel = 1
 freqmul = 1.0
 loop = 0
@@ -263,11 +263,11 @@ trigger1 = animtime = 0
 ;Crouching S
 ;	Move usage here
 ;2S
-[StateDef 1100]   
-type = C          
-movetype = A      
-physics = C      
-anim = 1100             
+[StateDef 1100]
+type = C
+movetype = A
+physics = C
+anim = 1100
 ctrl = 0
 poweradd = 0
 juggle = 0
@@ -282,7 +282,7 @@ value = 1
 type = VarSet
 trigger1 = time = 0
 v = 4
-value = 0    
+value = 0
 
 [State 1100, Counter Hit Set]
 type = VarSet
@@ -301,32 +301,32 @@ value = 2
 type = VarSet
 trigger1 = time = 0
 v = 5
-value = 0      
+value = 0
 
 [State 1100, Hit Connect]
 type = VarSet
 trigger1 = movecontact = 1
 v = 5
-value = 1 
-ignorehitpause = 1 
+value = 1
+ignorehitpause = 1
 
 [State 1100, Move Counter]
 type = VarAdd
 trigger1 = time = 0
 v = 6
-value = 1     
+value = 1
 
 [State 1100, Damage Scaling]
 type = VarAdd
 trigger1 = time = 0
 trigger1 = var(6) > 3
 v = 9
-value = Var(9)*.90   
-  
+value = Var(9)*.90
+
 [State 1100, PlaySnd]
 type = PlaySnd
 trigger1 = time = 0
-value = F1,0
+value = 0,0
 channel = 1
 freqmul = 1.0
 loop = 0
@@ -420,7 +420,7 @@ air.hittime = 20
 down.hittime = 20
 guard.hittime = 12
 guard.ctrltime = 12
-airguard.ctrltime = 12 
+airguard.ctrltime = 12
 guard.dist = 120
 ground.velocity = -1.5,-8.5
 air.velocity = -1.5,-6.5
