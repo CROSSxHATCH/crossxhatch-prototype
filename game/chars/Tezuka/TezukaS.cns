@@ -206,8 +206,8 @@ fall.recovertime = 20 + (parent,var(4)) * 2
 fall.damage = 0
 down.bounce = 0
 p1stateno = 1006
-getpower = ceil(5 + 85 * (.85 ** ((parent,var(6)) - 1))),45
-givepower = ceil(5 + 40 * (.85 ** ((parent,var(6)) - 1))),22
+getpower = 90,45
+givepower = 45,22
 
 [State 1005, Report Hit During Startup Cast]
 type = ParentVarSet
@@ -434,8 +434,8 @@ air.fall = 1
 fall.recover = 0
 fall.damage = 0
 down.bounce = 0
-getpower = 0,0
-givepower = 0,0
+getpower = 110,55
+givepower = 55,27
 
 [State 1100, ChangeState]
 type = ChangeState

@@ -1,6 +1,6 @@
 [Data]
 life = 3000
-power = 4000
+power = 2000
 attack = 100
 defence = 100
 fall.defence_up = 0

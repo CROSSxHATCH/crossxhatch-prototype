@@ -127,8 +127,8 @@ fall.recovertime = 20
 fall.damage = 0
 forcenofall = 1
 down.bounce = 0
-getpower = 0,0
-givepower = 0,0
+getpower = 50,25
+givepower = 25,12
 
 [State 200, Jump Cancel]
 type = ChangeState
@@ -268,8 +268,8 @@ fall.recover = 1
 fall.recovertime = 20
 fall.damage = 0
 down.bounce = 0
-getpower = 0,0
-givepower = 0,0
+getpower = 90,45
+givepower = 45,22
 
 [State 210, Jump Cancel]
 type = ChangeState
@@ -410,8 +410,8 @@ fall.recovertime = 20
 fall.damage = 0
 forcenofall = 1
 down.bounce = 0
-getpower = 0,0
-givepower = 0,0
+getpower = 50,25
+givepower = 25,12
 
 [State 400, ChangeState]
 type = ChangeState
@@ -568,8 +568,8 @@ fall.recover = 1
 fall.recovertime = 20
 fall.damage = 0
 down.bounce = 0
-getpower = 0,0
-givepower = 0,0
+getpower = 90,45
+givepower = 45,22
 
 [State 410, Jump Cancel]
 type = ChangeState
@@ -686,12 +686,12 @@ ground.type = High
 air.type = Low
 ground.slidetime = 15
 guard.slidetime = 15
-ground.hittime = 13
-air.hittime = 13
-down.hittime = 13
-guard.hittime = 10
-guard.ctrltime = 10
-airguard.ctrltime = 10 
+ground.hittime = 10
+air.hittime = 10
+down.hittime = 10
+guard.hittime = 8
+guard.ctrltime = 8
+airguard.ctrltime = 8 
 guard.dist = 120
 ground.velocity = -2.5 + (vel x / 2),0
 air.velocity = -2.5+ (vel x / 2),-2.5 + (vel y / 2)
@@ -716,8 +716,8 @@ fall.recovertime = 20
 fall.damage = 0
 forcenofall = 1
 down.bounce = 0
-getpower = 0,0
-givepower = 0,0
+getpower = 50,25
+givepower = 25,12
 ;envshake.time = 
 ;envshake.freq =
 ;envshake.ampl = 
@@ -896,8 +896,8 @@ fall.recover = 1
 fall.recovertime = 20
 fall.damage = 0
 down.bounce = 0
-getpower = 0,0
-givepower = 0,0
+getpower = 90,45
+givepower = 45,22
 
 [State 610, AssertSpecial]
 type = AssertSpecial
