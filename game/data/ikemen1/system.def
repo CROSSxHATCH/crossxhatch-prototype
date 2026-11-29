@@ -71,7 +71,7 @@ title.bgm.loopstart =
 title.bgm.loopend =
   ;Music to play at char select screen.
 select.bgm = sound/character_select_track.ogg
-select.bgm.volume = 60
+select.bgm.volume = 70
 select.bgm.loop = 1
 select.bgm.loopstart =
 select.bgm.loopend =
