@@ -1,4 +1,4 @@
-# Windows x64 bootstrap / launcher. Uses only built-in Windows PowerShell.
+# Windows x64 bootstrap / launcher. Uses Windows PowerShell and curl.exe.
 $ErrorActionPreference = 'Stop'
 $setupOnly = $false
 $engineArgs = @()
@@ -34,8 +34,18 @@ if (!(Test-Path -LiteralPath $game -PathType Container)) { throw 'Missing game/ 
 if (!(Test-Path -LiteralPath $cache -PathType Leaf)) {
     Write-Host "Downloading IKEMEN-GO $version ($target)..."
     $partial = "$cache.part"
-    Invoke-WebRequest -Uri $url -OutFile $partial -UseBasicParsing
-    Move-Item -LiteralPath $partial -Destination $cache -Force
+    try {
+        & curl.exe --fail --location --show-error --progress-bar --connect-timeout 15 --max-time 120 `
+            --speed-limit 1024 --speed-time 30 --retry 3 --retry-max-time 360 --output $partial $url
+        if ($LASTEXITCODE -ne 0) {
+            throw "Failed to download $filename from $url (curl exit code $LASTEXITCODE)."
+        }
+        Move-Item -LiteralPath $partial -Destination $cache -Force
+    } finally {
+        if (Test-Path -LiteralPath $partial -PathType Leaf) {
+            Remove-Item -LiteralPath $partial -Force
+        }
+    }
 }
 # Optional checksums: lines are "<sha256>  <archive_filename>".
 $checksumFile = Join-Path $root 'engine-checksums.txt'
