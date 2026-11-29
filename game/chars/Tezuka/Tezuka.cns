@@ -504,14 +504,14 @@ value = 0
 type = PlaySnd
 trigger1 = MoveHitVar(Frame)
 trigger1 = MoveCountered = 1
-value = 5001,0
+value = 5001,3
 ignorehitpause = 1
 
 [State -2, Hurt Sound]
 type = PlaySnd
 trigger1 = GetHitVar(Frame)
 trigger1 = !GetHitVar(Guarded)
-value = 5000,0
+value = F5,0
 channel = 0
 ignorehitpause = 1
 
@@ -521,7 +521,7 @@ trigger1 = GetHitVar(Frame)
 trigger1 = !GetHitVar(Guarded)
 trigger1 = PlayerIDExist(GetHitVar(PlayerID))
 trigger1 = PlayerID(GetHitVar(PlayerID)), MoveCountered = 1
-value = 5001,0
+value = 5001,3
 ignorehitpause = 1
 
 ;---------------------------------------------------------------------------

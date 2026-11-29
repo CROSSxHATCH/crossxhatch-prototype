@@ -245,7 +245,7 @@ movehitpersist = 1
 type = PlaySnd
 trigger1 = MoveHitVar(Frame)
 trigger1 = MoveCountered = 1
-value = 5001,0
+value = 5001,3
 ignorehitpause = 1
 
 [State 1006, VelSet]
