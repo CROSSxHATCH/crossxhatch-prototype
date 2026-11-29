@@ -513,6 +513,7 @@ sprpriority = 0
 ontop = 1
 shadow = 0,0,0
 ownpal = 0
+ignorehitpause = 0
 removeongethit = 1
 
 [State 410, HitDef 1]
@@ -522,7 +523,7 @@ attr = C,NA
 hitflag = MAF
 guardflag = MA
 affectteam = E
-animtype = Up
+animtype = Hard
 air.animtype = Up
 fall.animtype = Up
 priority = 1,Hit
@@ -545,7 +546,7 @@ guard.hittime = 12
 guard.ctrltime = 12
 airguard.ctrltime = 12 
 guard.dist = 120
-ground.velocity = -1.5,-8.5
+ground.velocity = -5.5
 air.velocity = -1.5,-6.5
 down.velocity = 0,0
 guard.velocity = -3.5
@@ -561,7 +562,7 @@ p1facing = 1
 p1getp2facing = 0
 p2facing = 1
 forcestand = 0
-fall = 1
+fall = 0
 air.fall = 1
 fall.recover = 1
 fall.recovertime = 20
@@ -840,6 +841,7 @@ sprpriority = 0
 ontop = 1
 shadow = 0,0,0
 ownpal = 0
+ignorehitpause = 0
 removeongethit = 1
 
 [State 610, HitDef 1]

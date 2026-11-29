@@ -193,13 +193,28 @@ var(0) = 1
 ;==================================================================================================
 ;Super Inputs
 ;==================================================================================================
-;Special 1
-[State -1, Special 1]
+;---------------------------------------------------------------------------
+;Super 1
+[State -1, Super 1]
 type = ChangeState
 value = 3000
 triggerall = (command = "S") && ((command = "L") || (command = "H"))
+triggerall = command != "holdfwd"
 triggerall = power >= 1000
 triggerall = numhelper(3005) = 0
+triggerall = statetype != A
+trigger1 = var(0) = 1
+trigger2 = stateno = [1000,2999]
+trigger2 = var(5) = 1
+
+;---------------------------------------------------------------------------
+;Super 2
+[State -1, Super 2]
+type = ChangeState
+value = 3100
+triggerall = (command = "S") && ((command = "L") || (command = "H"))
+triggerall = command = "holdfwd"
+triggerall = power >= 1000
 triggerall = statetype != A
 trigger1 = var(0) = 1
 trigger2 = stateno = [1000,2999]
@@ -214,7 +229,18 @@ trigger2 = var(5) = 1
 type = ChangeState
 value = 1000
 triggerall = command = "S"
+triggerall = command != "holddown"
 triggerall = NumHelper(1005) = 0
+trigger1 = statetype != A
+trigger1 = var(0) = 1
+
+;---------------------------------------------------------------------------
+;Special 2
+[State -1, Special 2]
+type = ChangeState
+value = 1100
+triggerall = command = "S"
+triggerall = command = "holddown"
 trigger1 = statetype != A
 trigger1 = var(0) = 1
 

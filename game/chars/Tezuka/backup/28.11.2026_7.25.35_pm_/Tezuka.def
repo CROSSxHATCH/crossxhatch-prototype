@@ -1,0 +1,32 @@
+[Info]
+name = "Tezuka"
+displayname = "Tezuka"
+versiondate = 11,14,2026
+mugenversion = 1.0
+author = "StarStomp623"
+pal.defaults = 1,2,3,4
+localcoord = 320,240
+
+[Files]
+cmd     = Tezuka.cmd
+cns     = Tezuka.cns
+st      = Tezuka.cns
+st1     = TezukaB.cns
+st2     = TezukaD.cns
+st3     = TezukaS.cns
+st4     = TezukaH.cns
+stcommon = common1.cns
+sprite  = Tezuka.sff
+anim    = Tezuka.air
+sound   = Tezuka.snd
+ai      = Tezuka.ai
+movelist = Tezuka.dat
+trials	= TezukaT.def
+
+[Palette Keymap]
+x = 4
+y = 5
+z = 6
+a = 1
+b = 2
+c = 3
