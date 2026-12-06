@@ -6,8 +6,8 @@ usage() {
   echo "Player 1 defaults to Tezuka. Missing or unknown opponents default to kfm_zss."
 }
 
-player1=Tezuka
-opponent=''
+player1=TezukaZSS
+opponent=TezukaZSS
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --help)
