@@ -76,7 +76,7 @@ select.bgm.loop = 1
 select.bgm.loopstart =
 select.bgm.loopend =
   ;Music to play at versus screen.
-vs.bgm = sound/Versus.mp3
+vs.bgm =
 vs.bgm.volume = 100
 vs.bgm.loop = 0
 vs.bgm.loopstart =
@@ -209,6 +209,8 @@ menu.itemname.storymode.back = BACK
 
 ; Submenu: Network
 menu.itemname.menunetwork = NETWORK
+menu.itemname.menunetwork.relayhost = HOST ONLINE ROOM
+menu.itemname.menunetwork.relayjoin = JOIN BY CODE
 menu.itemname.menunetwork.serverhost = HOST GAME
 menu.itemname.menunetwork.serverjoin = JOIN GAME
 menu.itemname.menunetwork.back = BACK

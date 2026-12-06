@@ -140,7 +140,13 @@ if (Test-Path -LiteralPath $motifConfig -PathType Leaf) {
 
 Push-Location $runtime
 try {
-    & (Join-Path $runtime 'Ikemen_GO.exe') @engineArgs
+    $engine = Join-Path $runtime 'Ikemen_GO.exe'
+    $relay = Join-Path $runtime 'ikemen-relay.exe'
+    if (Test-Path -LiteralPath $relay -PathType Leaf) {
+        & $relay $engine @engineArgs
+    } else {
+        & $engine @engineArgs
+    }
     exit $LASTEXITCODE
 } finally {
     Pop-Location
