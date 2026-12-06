@@ -44,6 +44,7 @@ if enemy,var(3) = 1 {
 # Hit Reset
 if time = 0 {
 	varSet{v: 5; value: 0}
+	map(fireballContact) := 0;
 }
 
 # VarSet
@@ -139,6 +140,8 @@ if Animtime = 0 {
 	sprpriority: 4;
 ]
 
+let baseDamage = 110;
+
 # HitBy
 if anim = 1005 {
 	HitBy{value: SCA,AP; time: 1}
@@ -169,7 +172,7 @@ if time = 0 {
 		air.animtype: Light;
 		fall.animtype: Light;
 		priority: 1,Hit;
-		damage: 110;
+		damage: $baseDamage;
 		pausetime: 8,8;
 		guard.pausetime: 8,8;
 		sparkno: -1;
@@ -207,18 +210,33 @@ if time = 0 {
 		fall: 0;
 		air.fall: 0;
 		forcenofall: 1;
-		p1stateno: 1006;
-		getpower: ceil(5 + 85 * (.85 ** ((parent,var(6)) - 1))),45;
-		givepower: ceil(5 + 40 * (.85 ** ((parent,var(6)) - 1))),22;
+		getpower: 90,45;
+		givepower: 45,22;
 	}
 }
 
-# Report Hit During Startup Cast
-ignorehitpause if anim = 1005 {
-	if movecontact = 1
-	&& parent,stateno = 1000 {
-		parentVarSet{v: 5; value: 1}
-	}
+call prorateDamage($baseDamage, 0);
+
+# If a fireball is the second hit of a combo, make it give full meter rather than reduced
+let moveCount = Max(1, (Parent, Var(6)));
+if NumEnemy > 0 && (EnemyNear, ReceivedHits) = 1 {
+	let moveCount = 1;
+}
+let meterScale = .85 ** ($moveCount - 1);
+ModifyHitDef{
+	getpower: Ceil(5 + 85 * $meterScale);
+	givepower: Ceil(5 + 40 * $meterScale);
+}
+
+# Report oH/oB contact while Tezuka is still in recovery from fireball.
+ignorehitpause if (MoveHit = 1 || MoveGuarded = 1)
+&& (Parent, StateNo) = 1000 {
+	parentVarSet{v: 5; value: 1}
+	MapSet{map: "fireballContact"; value: 1; redirectID: Parent, ID}
+}
+
+ignorehitpause if MoveHit = 1 || GetHitVar(Frame) {
+    ChangeState{value: 1006; ctrl: 0}
 }
 
 # Destroyself
@@ -287,6 +305,8 @@ if animtime = 0 {
 	juggle: 0;
 ]
 
+let baseDamage = 235;
+
 # Punish Counter State Set
 if time = 4 {
 	varSet{v: 3; value: 1}
@@ -323,12 +343,6 @@ if time = 0 {
 	varAdd{v: 6; value: 1}
 }
 
-# Damage Scaling
-if time = 0
-&& var(6) > 3 {
-	varAdd{v: 9; value: Var(9)*.90}
-}
-
 # PlaySnd
 if time = 0 {
 	PlaySnd{
@@ -342,7 +356,7 @@ if time = 0 {
 
 # NotHitBy
 if time = 0 {
-	NotHitBy{value: SCA,AA,AP,AT; time: 9}
+	NotHitBy{value: SCA,AA,AP,AT; time: 14}
 }
 
 # StateTypeSet
@@ -363,8 +377,8 @@ if time = 0 {
 # AfterImage
 if time = 0 {
 	AfterImage{
-		time: 20;
-		length: 20;
+		time: 18;
+		length: 15;
 		paladd: sin(time-.25)*256,sin(time+.25)*256,sin(time)*256;
 		timegap: 1;
 		trans: Add;
@@ -407,9 +421,10 @@ if time = 0 {
 		air.animtype: Up;
 		fall.animtype: Up;
 		priority: 3,Hit;
-		damage: 235,0;
+		damage: $baseDamage,0;
 		pausetime: 14,14;
-		guard.pausetime: 14,14;
+		# Extra attacker block freeze makes first-frame contact -36.
+		guard.pausetime: 36,14;
 		sparkno: 2;
 		guard.sparkno: 40;
 		sparkxy: 0,-65;
@@ -450,6 +465,8 @@ if time = 0 {
 		givepower: 0,0;
 	}
 }
+
+call prorateDamage($baseDamage, 0);
 
 # ChangeState
 if Animtime = 0 {

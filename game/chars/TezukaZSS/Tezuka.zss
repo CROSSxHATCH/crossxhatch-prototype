@@ -1,5 +1,15 @@
 # Character constants are kept in Tezuka.const.
 
+[Function prorateDamage(baseDamage, light)]
+if NumEnemy > 0 {
+	let hits = EnemyNear, ReceivedHits;
+	let percent = Max(15, 100 - 10 * $hits);
+	if $light && $hits > 0 {
+		let percent = ifelse($hits >= 7, 15, 90 - 10 * $hits);
+	}
+	ModifyHitDef{damage: Floor($baseDamage * $percent / 100.0), HitDefVar(guarddamage)}
+}
+
 #---------------------------------------------------------------------------
 #Super Jump
 
@@ -470,13 +480,10 @@ if AnimTime = 0 {
 	poweradd: -500;
 ]
 
-# Dash Cancel Sound
+# Start the dash and its trail timer.
 if Time = 0 {
 	PlaySnd{value: 0,4}
-}
-
-# Forward Dash
-if Time = 0 {
+	map(tezukaDashTrailEnd) := GameTime + 12;
 	ChangeState{value: ifelse(StateType = A, 110, 100)}
 }
 
@@ -490,6 +497,15 @@ if Time = 0 {
 #============================================================
 
 [StateDef -2]
+
+# Reset the move counter on entry to and exit from a confirmed combo.
+ignorehitpause if !IsHelper {
+	let inCombo = NumEnemy > 0 && (EnemyNear, ReceivedHits) >= 2;
+	if $inCombo != map(tezukaMeterCombo) {
+		varSet{v: 6; value: 0}
+		map(tezukaMeterCombo) := $inCombo;
+	}
+}
 
 # Clipboard
 DisplayToClipboard{text: "Special Cancel = %d, Move Hit? = %d"; params: var(0), var(5)}
@@ -560,24 +576,23 @@ ignorehitpause if GetHitVar(Frame)
 [StateDef -3]
 
 # Dash Cancel Trail
-if PrevStateNo = 940
-&& (StateNo = 100 || StateNo = 110)
-&& Time < 12 {
-	if Time % 2 = 1 {
-		Explod{
-			anim: Anim;
-			postype: P1;
-			pos: -6, 0;
-			bindtime: 0;
-			scale: Const(Size.XScale) * .82, Const(Size.YScale) * .82;
-			sprpriority: -2;
-			removetime: 16;
-			trans: addalpha;
-			alpha: 128, 256;
-			interpolation.time: 15;
-			interpolation.alpha: 0, 256;
-			shader: "tezuka_dash_trail";
-		}
+let trailTime = map(tezukaDashTrailEnd) - GameTime;
+if $trailTime > 0 && $trailTime % 2 = 1 {
+	Explod{
+		anim: Anim;
+		animelem: AnimElemNo(0);
+		animfreeze: 1;
+		postype: P1;
+		pos: -6, 0;
+		bindtime: 0;
+		scale: Const(Size.XScale) * .82, Const(Size.YScale) * .82;
+		sprpriority: -2;
+		removetime: 16;
+		trans: addalpha;
+		alpha: 128, 256;
+		interpolation.time: 15;
+		interpolation.alpha: 0, 256;
+		shader: "tezuka_dash_trail";
 	}
 }
 

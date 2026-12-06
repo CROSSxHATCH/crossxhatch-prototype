@@ -20,6 +20,8 @@
 	juggle: 0;
 ]
 
+let baseDamage = 80;
+
 # Punish Counter State Set
 if time = 4 {
 	varSet{v: 3; value: 1}
@@ -56,12 +58,6 @@ if time = 0 {
 	varAdd{v: 6; value: 1}
 }
 
-# Damage Scaling
-if time = 0
-&& var(6) > 3 {
-	varAdd{v: 9; value: Var(9)*.85}
-}
-
 # PlaySnd
 if time = 0 {
 	PlaySnd{
@@ -84,7 +80,7 @@ if time = 0 {
 		air.animtype: Light;
 		fall.animtype: Light;
 		priority: 1,Hit;
-		damage: 80,0;
+		damage: $baseDamage,0;
 		pausetime: 10,10;
 		guard.pausetime: 10,10;
 		sparkno: 0;
@@ -131,6 +127,8 @@ if time = 0 {
 	}
 }
 
+call prorateDamage($baseDamage, 1);
+
 # Jump Cancel
 if Var(5) = 1
 && command = "holdup" {
@@ -161,6 +159,8 @@ if Animtime = 0 {
 	poweradd: 0;
 	juggle: 0;
 ]
+
+let baseDamage = 145;
 
 # Punish Counter State Set
 if time = 4 {
@@ -198,12 +198,6 @@ if time = 0 {
 	varAdd{v: 6; value: 1}
 }
 
-# Damage Scaling
-if time = 0
-&& var(6) > 3 {
-	varAdd{v: 9; value: Var(9)*.90}
-}
-
 # PlaySnd
 if time = 0 {
 	PlaySnd{
@@ -226,7 +220,7 @@ if time = 0 {
 		air.animtype: Hard;
 		fall.animtype: Hard;
 		priority: 2,Hit;
-		damage: 145,0;
+		damage: $baseDamage,0;
 		pausetime: 14,14;
 		guard.pausetime: 14,14;
 		sparkno: 1;
@@ -272,6 +266,8 @@ if time = 0 {
 	}
 }
 
+call prorateDamage($baseDamage, 0);
+
 # Jump Cancel
 if Var(5) = 1
 && command = "holdup" {
@@ -302,6 +298,8 @@ if Animtime = 0 {
 	poweradd: 0;
 	juggle: 0;
 ]
+
+let baseDamage = 75;
 
 # Punish Counter State Set
 if time = 4 {
@@ -339,12 +337,6 @@ if time = 0 {
 	varAdd{v: 6; value: 1}
 }
 
-# Damage Scaling
-if time = 0
-&& var(6) > 3 {
-	varAdd{v: 9; value: Var(9)*.85}
-}
-
 # PlaySnd
 if time = 0 {
 	PlaySnd{
@@ -367,7 +359,7 @@ if time = 0 {
 		air.animtype: Light;
 		fall.animtype: Light;
 		priority: 1,Hit;
-		damage: 75,0;
+		damage: $baseDamage,0;
 		pausetime: 4,4;
 		guard.pausetime: 4,4;
 		sparkno: 0;
@@ -414,6 +406,8 @@ if time = 0 {
 	}
 }
 
+call prorateDamage($baseDamage, 1);
+
 # ChangeState
 if Animtime = 0 {
 	ChangeState{value: 11; ctrl: 1}
@@ -438,6 +432,8 @@ if Animtime = 0 {
 	poweradd: 0;
 	juggle: 0;
 ]
+
+let baseDamage = 145;
 
 # Punish Counter State Set
 if time = 4 {
@@ -473,12 +469,6 @@ ignorehitpause if movecontact = 1 {
 # Move Counter
 if time = 0 {
 	varAdd{v: 6; value: 1}
-}
-
-# Damage Scaling
-if time = 0
-&& var(6) > 3 {
-	varAdd{v: 9; value: Var(9)*.90}
 }
 
 # PlaySnd
@@ -528,7 +518,7 @@ if time = 0 {
 		air.animtype: Up;
 		fall.animtype: Up;
 		priority: 1,Hit;
-		damage: 145,0;
+		damage: $baseDamage,0;
 		pausetime: 14,14;
 		guard.pausetime: 14,14;
 		sparkno: 2;
@@ -543,8 +533,8 @@ if time = 0 {
 		ground.hittime: 20;
 		air.hittime: 20;
 		down.hittime: 20;
-		guard.hittime: 12;
-		guard.ctrltime: 12;
+		guard.hittime: 11;
+		guard.ctrltime: 11;
 		airguard.ctrltime: 12;
 		guard.dist: 120;
 		ground.velocity: -5.5;
@@ -573,6 +563,8 @@ if time = 0 {
 		givepower: 45,22;
 	}
 }
+
+call prorateDamage($baseDamage, 0);
 
 # Jump Cancel
 if Var(5) = 1
@@ -604,6 +596,8 @@ if Animtime = 0 {
 	poweradd: 0;
 	juggle: 0;
 ]
+
+let baseDamage = 70;
 
 # Air Dash Momentum Carry
 if prevstateno = [600,620]
@@ -659,12 +653,6 @@ if time = 0 {
 	}
 }
 
-# Damage Scaling
-if time = 0
-&& var(6) > 3 {
-	varAdd{v: 9; value: Var(9)*.85}
-}
-
 # HitDef 1
 if time = 0 {
 	HitDef{
@@ -676,7 +664,7 @@ if time = 0 {
 		air.animtype: Light;
 		fall.animtype: Light;
 		priority: 1,Hit;
-		damage: 70,0;
+		damage: $baseDamage,0;
 		pausetime: 10,10;
 		guard.pausetime: 10,10;
 		sparkno: 0;
@@ -733,6 +721,8 @@ if time = 0 {
 	}
 }
 
+call prorateDamage($baseDamage, 1);
+
 # AssertSpecial
 if time < 12 {
 	AssertSpecial{flag: Noairguard}
@@ -763,6 +753,8 @@ ignorehitpause if time = 12 {
 	poweradd: 0;
 	juggle: 0;
 ]
+
+let baseDamage = 110;
 
 # Air Dash Momentum Carry
 if prevstateno = [600,620]
@@ -805,12 +797,6 @@ ignorehitpause if movecontact = 1 {
 # Move Counter
 if time = 0 {
 	varAdd{v: 6; value: 1}
-}
-
-# Damage Scaling
-if time = 0
-&& var(6) > 3 {
-	varAdd{v: 9; value: Var(9)*.90}
 }
 
 # PlaySnd
@@ -860,7 +846,7 @@ if time = 0 {
 		air.animtype: Hard;
 		fall.animtype: Hard;
 		priority: 1,Hit;
-		damage: 110,0;
+		damage: $baseDamage,0;
 		pausetime: 14,14;
 		guard.pausetime: 14,14;
 		sparkno: 0;
@@ -905,6 +891,8 @@ if time = 0 {
 		givepower: 45,22;
 	}
 }
+
+call prorateDamage($baseDamage, 0);
 
 # AssertSpecial
 if time < 19 {

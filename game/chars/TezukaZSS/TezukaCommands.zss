@@ -130,7 +130,7 @@ if !AILevel
 && var(2) = 0 {
 	if movetype = A
 	&& !ctrl
-	&& MoveContact > 0 {
+	&& (MoveContact > 0 || (StateNo = 1000 && map(fireballContact))) {
 		ChangeState{value: 940}
 	}
 }

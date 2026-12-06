@@ -175,6 +175,8 @@ if time = 120
 	juggle: 0;
 ]
 
+let baseDamage = 85;
+
 # HitDef 1
 if time = 0 {
 	HitDef{
@@ -186,7 +188,7 @@ if time = 0 {
 		air.animtype: Medium;
 		fall.animtype: Medium;
 		priority: 2,Hit;
-		damage: 85,10;
+		damage: $baseDamage,10;
 		pausetime: 0,0;
 		guard.pausetime: 0,0;
 		sparkno: 2;
@@ -233,6 +235,8 @@ if time = 0 {
 	}
 }
 
+call prorateDamage($baseDamage, 0);
+
 # Counter Hit Sound
 ignorehitpause if MoveHitVar(Frame)
 && MoveCountered = 1 {
@@ -273,6 +277,8 @@ if time = 60
 	juggle: 0;
 	velset: 0,0;
 ]
+
+let baseDamage = 145;
 
 # NotHitBy
 if time = 0 {
@@ -335,12 +341,6 @@ if time = 0 {
 	varAdd{v: 6; value: 1}
 }
 
-# Damage Scaling
-if time = 0
-&& var(6) > 3 {
-	varAdd{v: 9; value: Var(9)*.90}
-}
-
 # PlaySnd
 if time = 0 {
 	PlaySnd{
@@ -363,7 +363,7 @@ if time = 0 {
 		air.animtype: Hard;
 		fall.animtype: Hard;
 		priority: 2,Hit;
-		damage: 145,0;
+		damage: $baseDamage,0;
 		pausetime: 6,20;
 		guard.pausetime: 14,14;
 		sparkno: 1;
@@ -409,6 +409,8 @@ if time = 0 {
 	}
 }
 
+call prorateDamage($baseDamage, 0);
+
 # ChangeAnim
 if time = 65
 && anim != 3105 {
@@ -446,6 +448,8 @@ if Animtime = 0
 	juggle: 0;
 	velset: 0,0;
 ]
+
+let baseDamage = ifelse(AnimElemTime(8) >= 0, 250, 75);
 
 # AllPalFX
 ignorehitpause if time = 0 {
@@ -488,12 +492,6 @@ if time = 0 {
 	varAdd{v: 6; value: 1}
 }
 
-# Damage Scaling
-if time = 0
-&& var(6) > 3 {
-	varAdd{v: 9; value: Var(9)*.90}
-}
-
 # PlaySnd
 if time = 0 {
 	PlaySnd{
@@ -518,7 +516,7 @@ if animelem = 3
 		air.animtype: Hard;
 		fall.animtype: Hard;
 		priority: 2,Hit;
-		damage: 75,0;
+		damage: $baseDamage,0;
 		pausetime: 2,60;
 		guard.pausetime: 14,14;
 		sparkno: 1;
@@ -577,7 +575,7 @@ if animelem = 2
 		air.animtype: Hard;
 		fall.animtype: Hard;
 		priority: 2,Hit;
-		damage: 75,0;
+		damage: $baseDamage,0;
 		pausetime: 2,60;
 		guard.pausetime: 14,14;
 		sparkno: 1;
@@ -644,7 +642,7 @@ if animelem = 8 {
 		air.animtype: Up;
 		fall.animtype: Up;
 		priority: 3,Hit;
-		damage: 250,0;
+		damage: $baseDamage,0;
 		pausetime: 8,8;
 		guard.pausetime: 8,8;
 		sparkno: 2;
@@ -687,6 +685,8 @@ if animelem = 8 {
 		givepower: 0,0;
 	}
 }
+
+call prorateDamage($baseDamage, 0);
 
 # ChangeState
 if Animtime = 0 {
