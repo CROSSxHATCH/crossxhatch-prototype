@@ -39,6 +39,25 @@ jobs:
         shell: bash
         run: ${{ matrix.assemble }}
 
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: online/relay/go.mod
+          cache-dependency-path: online/relay/go.sum
+
+      - name: Build online relay helper
+        shell: bash
+        env:
+          BUILD_PLATFORM: ${{ matrix.platform }}
+          CGO_ENABLED: '0'
+          IKEMEN_RELAY_URL: ${{ vars.IKEMEN_RELAY_URL }}
+        run: |
+          version=$(tr -d '\r\n ' < engine-version.txt)
+          binary=ikemen-relay
+          if [[ "$BUILD_PLATFORM" == windows ]]; then binary+=.exe; fi
+          go -C online/relay build -trimpath -ldflags "-X=main.relayEndpoint=$IKEMEN_RELAY_URL" \
+            -o "../../.runtime/$version/$BUILD_PLATFORM/$binary" .
+
       - name: Create standalone archive
         shell: bash
         env:
@@ -70,14 +89,16 @@ jobs:
 
           if platform == "windows":
               engine = "Ikemen_GO.exe"
+              relay = "ikemen-relay.exe"
               launcher = runtime / "Run CrossHatch.cmd"
               motif_args = ' -r "' + motif.replace("%", "%%") + '"' if motif else ""
               launcher.write_bytes(
                   ('@echo off\r\nsetlocal DisableDelayedExpansion\r\n'
                    'cd /d "%~dp0" || exit /b 1\r\n'
-                   f'"{engine}"{motif_args}\r\n').encode("utf-8")
+                   f'"{relay}" ".\\{engine}"{motif_args}\r\n').encode("utf-8")
               )
           else:
+              relay = "ikemen-relay"
               if platform == "macos":
                   app = "I.K.E.M.E.N-Go.app/Contents/MacOS"
                   engine = f"{app}/bundle_run.sh"
@@ -90,7 +111,7 @@ jobs:
               motif_args = " -r " + shlex.quote(motif) if motif else ""
               launcher.write_text(
                   '#!/usr/bin/env bash\nset -e\ncd -- "$(dirname -- "$0")"\n'
-                  f'exec "./{engine}"{motif_args} "$@"\n',
+                  f'exec "./{relay}" "./{engine}"{motif_args} "$@"\n',
                   encoding="utf-8",
               )
               launcher.chmod(0o755)
@@ -99,6 +120,8 @@ jobs:
 
           if not (runtime / engine).is_file():
               raise SystemExit(f"Missing engine launcher: {runtime / engine}")
+          if not (runtime / relay).is_file():
+              raise SystemExit(f"Missing relay helper: {runtime / relay}")
 
           excluded = {".base-ready", ".game-overlay-manifest", "save"}
 

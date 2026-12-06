@@ -134,10 +134,13 @@ if [[ -n "$MOTIF" ]]; then set -- -r "$MOTIF" "$@"; fi
 if [[ "$TARGET" == macos ]]; then
   APP="$RUN/I.K.E.M.E.N-Go.app/Contents/MacOS"
   chmod u+x "$APP/bundle_run.sh" "$APP/Ikemen_GO_MacOSARM"
-  cd "$RUN"
-  exec "$APP/bundle_run.sh" "$@"
+  LAUNCHER="$APP/bundle_run.sh"
 else
   chmod u+x "$RUN/Ikemen_GO_Linux"
-  cd "$RUN"
-  exec ./Ikemen_GO_Linux "$@"
+  LAUNCHER="$RUN/Ikemen_GO_Linux"
 fi
+cd "$RUN"
+if [[ -x ./ikemen-relay ]]; then
+  exec ./ikemen-relay "$LAUNCHER" "$@"
+fi
+exec "$LAUNCHER" "$@"
