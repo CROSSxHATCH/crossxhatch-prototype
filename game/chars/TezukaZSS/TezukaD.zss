@@ -1,0 +1,164 @@
+#=========================================================================================
+#Direction Inputs
+#=========================================================================================
+#-----------------------------------------------------------------------------------------
+#Move Name Here
+#	Move usage here
+#Input Here
+
+#============================================================
+# State 800
+#============================================================
+
+[StateDef 800;
+	type: S;
+	movetype: A;
+	physics: S;
+	anim: 800;
+	ctrl: 0;
+	poweradd: 0;
+	juggle: 0;
+]
+
+# Punish Counter State Set
+if time = 4 {
+	varSet{v: 3; value: 1}
+}
+
+# Counter Hit Reset
+if time = 0 {
+	varSet{v: 4; value: 0}
+}
+
+# Counter Hit Set
+if enemy,movetype = A
+&& movetype = A {
+	varSet{v: 4; value: 1}
+}
+
+# Counter Hit Set
+if enemy,var(3) = 1 {
+	varSet{v: 4; value: 2}
+}
+
+# Hit Reset
+if time = 0 {
+	varSet{v: 5; value: 0}
+}
+
+# Hit Connect
+ignorehitpause if movecontact = 1 {
+	varSet{v: 5; value: 1}
+}
+
+# Move Counter
+if time = 0 {
+	varAdd{v: 6; value: 1}
+}
+
+# PlaySnd
+if time = 0 {
+	PlaySnd{
+		value: 0,1;
+		channel: 1;
+		freqmul: 1.0;
+		loop: 0;
+		pan: 0;
+	}
+}
+
+# HitDef 1
+if time = 0 {
+	HitDef{
+		attr: S,NA;
+		hitflag: MAF;
+		guardflag: MA;
+		affectteam: E;
+		animtype: Light;
+		air.animtype: Light;
+		fall.animtype: Light;
+		priority: 1,Hit;
+		damage: 50,0;
+		pausetime: 4,4;
+		guard.pausetime: 4,4;
+		sparkno: 0 + Var(4)*4;
+		guard.sparkno: 40;
+		sparkxy: 0,-65;
+		hitsound: S5,1;
+		guardsound: S6,0;
+		ground.type: High;
+		air.type: Low;
+		ground.slidetime: 15;
+		guard.slidetime: 15;
+		ground.hittime: 20;
+		air.hittime: 20;
+		down.hittime: 20;
+		guard.hittime: 20;
+		guard.ctrltime: 20;
+		airguard.ctrltime: 20;
+		guard.dist: 120;
+		ground.velocity: 0,0;
+		air.velocity: 0,0;
+		down.velocity: 0,0;
+		guard.velocity: 0;
+		airguard.velocity: 0,0;
+		ground.cornerpush.veloff: 0;
+		air.cornerpush.veloff: 0;
+		down.cornerpush.veloff: 0;
+		guard.cornerpush.veloff: 0;
+		airguard.cornerpush.veloff: 0;
+		p1sprpriority: 1;
+		p2sprpriority: 0;
+		p1facing: 1;
+		p1getp2facing: 0;
+		p2facing: 1;
+		forcestand: 0;
+		fall: 0;
+		air.fall: 0;
+		fall.recover: 1;
+		fall.recovertime: 20;
+		fall.damage: 0;
+		forcenofall: 1;
+		down.bounce: 0;
+		getpower: 0,0;
+		givepower: 0,0;
+		#envshake.time =
+		#envshake.freq =
+		#envshake.ampl =
+		#envshake.phase =
+		#fall.envshake.time =
+		#fall.envshake.freq =
+		#fall.envshake.ampl =
+		#fall.envshake.phase =
+		#ignorehitpause =
+		#persistent =
+	}
+}
+
+#Not every move will have this
+# Jump Cancel
+if command = "holdup"
+&& var(5) = 1 {
+	ChangeState{value: 40; ctrl: 1}
+}
+
+#Not every move will have this
+# Forward Dash Cancel
+if command = "FF"
+&& var(5) = 1
+&& var(1) = 0 {
+	ChangeState{value: 100; ctrl: 1}
+}
+
+#Not every move will have this
+# Back Dash Cancel
+if command = "BB"
+&& var(5) = 1
+&& var(1) = 0 {
+	ChangeState{value: 105; ctrl: 1}
+}
+
+# ChangeState
+if Animtime = 0 {
+	ChangeState{value: 0; ctrl: 1}
+}

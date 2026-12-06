@@ -1,0 +1,603 @@
+# Character constants are kept in Tezuka.const.
+
+#---------------------------------------------------------------------------
+#Super Jump
+
+#============================================================
+# State 60
+#============================================================
+
+[StateDef 60;
+	type: A;
+	movetype: I;
+	physics: N;
+	anim: 40;
+	velset: 0,0;
+	ctrl: 0;
+]
+
+# PlaySnd
+if time = 0 {
+	PlaySnd{
+		value: F60,0;
+		channel: 1;
+		freqmul: 1.0;
+		loop: 0;
+		pan: 0;
+	}
+}
+
+# AfterImage
+if time = 0 {
+	AfterImage{
+		time: 45;
+		length: 5;
+		timegap: 2;
+		framegap: 1;
+		paladd: 40,40,150;
+	}
+}
+
+# 0
+if Time = 0
+&& command != "holdfwd"
+&& command != "holdback" {
+	varSet{sysv: 1; value: 0}
+}
+
+# 1
+if command = "holdfwd" {
+	varSet{sysv: 1; value: 1}
+}
+
+# 2
+if command = "holdback" {
+	varSet{sysv: 1; value: -1}
+}
+
+# 3
+if animtime = 0 {
+	VelSet{
+		x: 1.15*ifelse(sysvar(1)=0, const(velocity.jump.neu.x), ifelse(sysvar(1)=1, const(velocity.jump.fwd.x), const(velocity.jump.back.x)));
+		y: const(velocity.jump.y)*1.15;
+	}
+}
+
+# 4
+if animtime = 0 {
+	ChangeState{value: 50; ctrl: 1}
+}
+
+
+#---------------------------------------------------------------------------
+# Dash forward
+
+#============================================================
+# State 100
+#============================================================
+
+[StateDef 100;
+	type: S;
+	physics: N;
+	sprpriority: 1;
+	anim: 100;
+	ctrl: 1;
+]
+
+# Dash Sound
+if Time = 0 {
+	PlaySnd{value: 100,0}
+}
+
+# VarSet
+if time = 0 {
+	varSet{v: 2; value: 1}
+}
+
+# AssertSpecial
+AssertSpecial{flag: NoWalk}
+
+# VarSet
+if time = 0 {
+	varSet{v: 1; value: 1}
+}
+
+# 1
+VelSet{x: const(velocity.run.fwd.x)}
+
+# 4
+if command != "holdfwd"
+&& time > 10 {
+	ChangeState{value: 101}
+}
+
+
+#---------------------------------------------------------------------------
+# Dash End
+
+#============================================================
+# State 101
+#============================================================
+
+[StateDef 101;
+	type: S;
+	physics: S;
+	anim: 101;
+]
+
+# 1
+if Time = 0 {
+	VelSet{y: 0}
+}
+
+# 2
+if Time = 0 {
+	PosSet{y: 0}
+}
+
+# 5
+if animtime = 0 {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+
+#---------------------------------------------------------------------------
+# Hop backwards
+
+#============================================================
+# State 105
+#============================================================
+
+[StateDef 105;
+	type: A;
+	physics: N;
+	ctrl: 0;
+	anim: 105;
+	sprpriority: 1;
+]
+
+# Dash Sound
+if Time = 0 {
+	PlaySnd{value: 100,0}
+}
+
+# VarSet
+if time = 0 {
+	varSet{v: 2; value: 1}
+}
+
+# 1
+if time = 0 {
+	VelSet{x: const(velocity.run.back.x); y: const(velocity.run.back.y)}
+}
+
+# 1
+if statetype = A {
+	VelAdd{y: .4}
+}
+
+# CtrlSet
+if time = 4 {
+	CtrlSet{value: 1}
+}
+
+# 4
+if pos y >= 0
+&& vel y > 0 {
+	ChangeState{value: 106}
+}
+
+
+#---------------------------------------------------------------------------
+# Hop backwards (land)
+
+#============================================================
+# State 106
+#============================================================
+
+[StateDef 106;
+	type: S;
+	physics: S;
+	ctrl: 0;
+	anim: 106;
+]
+
+# 1
+if Time = 0 {
+	VelSet{y: 0}
+}
+
+# 2
+if Time = 0 {
+	PosSet{y: 0}
+}
+
+# 4
+if abs(vel x) < Const(movement.stand.friction.threshold) {
+	VelSet{x: 0}
+}
+
+# 5
+if animtime = 0 {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+
+#---------------------------------------------------------------------------
+# Air Dash forward
+
+#============================================================
+# State 110
+#============================================================
+
+[StateDef 110;
+	type: A;
+	physics: N;
+	sprpriority: 1;
+	anim: 110;
+	ctrl: 1;
+]
+
+# Dash Sound
+if Time = 0 {
+	PlaySnd{value: 110,0}
+}
+
+# VarSet
+if time = 0 {
+	varSet{v: 2; value: 1}
+}
+
+# VarSet
+if time = 0 {
+	varSet{v: 1; value: 1}
+}
+
+# 1
+if time = 0 {
+	VelSet{x: 1.25*const(velocity.run.fwd.x); y: 0}
+}
+
+# 4
+if time = 15 {
+	ChangeState{value: 111}
+}
+
+
+#---------------------------------------------------------------------------
+# Dash End
+
+#============================================================
+# State 111
+#============================================================
+
+[StateDef 111;
+	type: A;
+	physics: A;
+	anim: 111;
+]
+
+# 1
+if Time = 0 {
+	VelSet{x: 1.5}
+}
+
+
+#---------------------------------------------------------------------------
+# Air Dash Backwards
+
+#============================================================
+# State 115
+#============================================================
+
+[StateDef 115;
+	type: A;
+	physics: N;
+	sprpriority: 1;
+	anim: 115;
+	ctrl: 1;
+]
+
+# Dash Sound
+if Time = 0 {
+	PlaySnd{value: 110,0}
+}
+
+# VarSet
+if time = 0 {
+	varSet{v: 2; value: 1}
+}
+
+# VarSet
+if time = 0 {
+	varSet{v: 1; value: 1}
+}
+
+# 1
+if time = 0 {
+	VelSet{x: 1.25*const(velocity.run.back.x); y: 0}
+}
+
+# 4
+if time = 15 {
+	ChangeState{value: 116}
+}
+
+
+#---------------------------------------------------------------------------
+# Dash End
+
+#============================================================
+# State 116
+#============================================================
+
+[StateDef 116;
+	type: A;
+	physics: A;
+	anim: 111;
+]
+
+# 1
+if Time = 0 {
+	VelSet{x: -1.5}
+}
+
+
+#---------------------------------------------------------------------------
+# Lose by Time Over
+
+#============================================================
+# State 170
+#============================================================
+
+[StateDef 170;
+	type: S;
+	ctrl: 0;
+	anim: 170;
+	velset: 0,0;
+]
+
+# 1
+NotHitBy{value: SCA; time: 1}
+
+
+#---------------------------------------------------------------------------
+# Win state decider
+
+#============================================================
+# State 180
+#============================================================
+
+[StateDef 180;
+	type: S;
+]
+
+# 1
+if Time = 0 {
+	ChangeState{value: 181}
+}
+
+
+#---------------------------------------------------------------------------
+# Win pose
+
+#============================================================
+# State 181
+#============================================================
+
+[StateDef 181;
+	type: S;
+	ctrl: 0;
+	anim: 180;
+	velset: 0,0;
+]
+
+# 1
+NotHitBy{value: SCA; time: 1}
+
+
+#---------------------------------------------------------------------------
+# Introduction
+
+#============================================================
+# State 191
+#============================================================
+
+[StateDef 191;
+	type: S;
+	ctrl: 0;
+	anim: 190;
+	velset: 0,0;
+]
+
+# 1
+if RoundState = 0 {
+	#Freeze animation until PreIntro is over
+	ChangeAnim{value: 190}
+}
+
+# 2
+#Assert this until you want "round 1, fight" to begin
+AssertSpecial{flag: Intro}
+
+# 3
+if AnimTime = 0 {
+	#Change to stand state when done
+	ChangeState{value: 0}
+}
+
+
+#---------------------------------------------------------------------------
+# Taunt
+
+#============================================================
+# State 195
+#============================================================
+
+[StateDef 195;
+	type: S;
+	ctrl: 0;
+	anim: 195;
+	velset: 0,0;
+	movetype: I;
+	physics: S;
+	sprpriority: 2;
+]
+
+# 1
+if Time = 40 {
+	CtrlSet{value: 1}
+}
+
+# 2
+if AnimTime = 0 {
+	ChangeState{value: 0; ctrl: 1}
+}
+
+
+#---------------------------------------------------------------------------
+# Meter Dash Cancel
+
+#============================================================
+# State 940
+#============================================================
+
+[StateDef 940;
+	type: U;
+	movetype: I;
+	physics: N;
+	ctrl: 0;
+	poweradd: -500;
+]
+
+# Dash Cancel Sound
+if Time = 0 {
+	PlaySnd{value: 0,4}
+}
+
+# Forward Dash
+if Time = 0 {
+	ChangeState{value: ifelse(StateType = A, 110, 100)}
+}
+
+
+#---------------------------------------------------------------------------
+# States that are always executed (use statedef -2)
+#---------------------------------------------------------------------------
+
+#============================================================
+# State -2
+#============================================================
+
+[StateDef -2]
+
+# Clipboard
+DisplayToClipboard{text: "Special Cancel = %d, Move Hit? = %d"; params: var(0), var(5)}
+
+# Dash Reset
+if statetype != A
+&& ctrl {
+	varSet{v: 2; value: 0}
+}
+
+# Throw Invincibility
+if movetype = H {
+	varSet{v: 10; value: 3}
+}
+
+# Throw Invincibility
+if movetype != H
+&& var(9) = 1 {
+	varAdd{v: 10; value: -1}
+}
+
+# NotHitBy
+if var(10) < 0 {
+	NotHitBy{value: SCA,NT; time: 1}
+}
+
+# PalFX
+ignorehitpause if enemy,var(4) = 2
+&& movetype = H
+&& time = 0 {
+	PalFX{time: 5; add: 150,20,20}
+}
+
+# Punish Counter State Reset
+if movetype != A {
+	varSet{v: 3; value: 0}
+}
+
+# Outgoing Counter Hit Sound
+ignorehitpause if MoveHitVar(Frame)
+&& MoveCountered = 1 {
+	PlaySnd{value: 5001,3}
+}
+
+# Hurt Sound
+ignorehitpause if GetHitVar(Frame)
+&& !GetHitVar(Guarded) {
+	PlaySnd{value: F5,0; channel: 0}
+}
+
+# Incoming Counter Hit Sound
+ignorehitpause if GetHitVar(Frame)
+&& !GetHitVar(Guarded)
+&& PlayerIDExist(GetHitVar(PlayerID))
+&& PlayerID(GetHitVar(PlayerID)), MoveCountered = 1 {
+	PlaySnd{value: 5001,3}
+}
+
+
+#---------------------------------------------------------------------------
+# States that are executed when in self's state file (use statedef -3)
+#---------------------------------------------------------------------------
+
+#============================================================
+# State -3
+#============================================================
+
+[StateDef -3]
+
+# Dash Cancel Trail
+if PrevStateNo = 940
+&& (StateNo = 100 || StateNo = 110)
+&& Time < 12 {
+	if Time % 2 = 1 {
+		Explod{
+			anim: Anim;
+			postype: P1;
+			pos: -6, 0;
+			bindtime: 0;
+			scale: Const(Size.XScale) * .82, Const(Size.YScale) * .82;
+			sprpriority: -2;
+			removetime: 16;
+			trans: addalpha;
+			alpha: 128, 256;
+			interpolation.time: 15;
+			interpolation.alpha: 0, 256;
+			shader: "tezuka_dash_trail";
+		}
+	}
+}
+
+#This controller plays a sound everytime KFM lands from a jump, or
+#from his back-dash.
+# Landing Sound
+if Time = 1 {
+	if stateno = 52
+	|| stateno = 106 {
+		# trigger1:Jump land
+		# trigger2:Run-back land
+		PlaySnd{value: 40, 0}
+	}
+}
+
+# Footstep Sound
+if StateNo = 20
+&& (Anim = 20 || Anim = 21) {
+	if AnimElem = 2
+	|| AnimElem = 5 {
+		PlaySnd{value: 20, Random % 4}
+	}
+}

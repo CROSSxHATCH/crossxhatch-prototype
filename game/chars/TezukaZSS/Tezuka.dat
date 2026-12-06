@@ -1,0 +1,23 @@
+<#f0f000>:Movement:</>
+Forward Dash		_XFF
+Backdash		_XBB
+Forward Air Dash		_AIR _XFF
+Backward Air Dash		_AIR _XBB
+Super Jump		_D_U
+
+<#f0f000>:Normal Attacks:</>
+Standing L		^A
+Standing H		^B
+Crouching L		_D_+^A
+Crouching H		_D_+^B
+Jumping L		_AIR ^A
+Jumping H		_AIR ^B
+
+<#f0f000>:Special Moves:</>
+Fireball		^C
+DP      		_D_+^C
+
+<#f0f000>:Style on them fools:</>
+Super 1 <#bebebe>(1000)</>		(^A or ^B)_+^C
+Super 2 <#bebebe>(1000)</>		_HOLD_F (^A or ^B)_+^C
+Meter Dash Cancel <#bebebe>(1000)</>		_XFF on hit or block

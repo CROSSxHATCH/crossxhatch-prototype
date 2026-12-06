@@ -1,0 +1,274 @@
+#============================================================
+# State -1
+#============================================================
+
+[StateDef -1]
+#==================================================================================================
+#Special Cancel Logic
+#==================================================================================================
+
+# Combo condition Reset
+varSet{v: 0; value: 0}
+
+# Combo condition Check
+if ctrl
+|| ((stateno = [200,299]) || (stateno = [400,499]) || (stateno = [600,699]) || (stateno = [800,899])
+&& stateno != [280,290]
+&& var(5) = 1) {
+	varSet{v: 0; value: 1}
+}
+
+#==================================================================================================
+#Super Inputs
+#==================================================================================================
+#---------------------------------------------------------------------------
+#Super 1
+# Super 1
+if !AILevel
+&& (command = "S") && ((command = "L") || (command = "H"))
+&& command != "holdfwd"
+&& power >= 1000
+&& numhelper(3005) = 0
+&& statetype != A {
+	if var(0) = 1
+	|| (stateno = [1000,2999]
+	&& var(5) = 1) {
+		ChangeState{value: 3000}
+	}
+}
+
+#---------------------------------------------------------------------------
+#Super 2
+# Super 2
+if !AILevel
+&& (command = "S") && ((command = "L") || (command = "H"))
+&& command = "holdfwd"
+&& power >= 1000
+&& statetype != A {
+	if var(0) = 1
+	|| (stateno = [1000,2999]
+	&& var(5) = 1) {
+		ChangeState{value: 3100}
+	}
+}
+
+#==================================================================================================
+#Special Inputs
+#==================================================================================================
+#---------------------------------------------------------------------------
+#Special 1
+# Special 1
+if !AILevel
+&& command = "S"
+&& command != "holddown"
+&& NumHelper(1005) = 0 {
+	if statetype != A
+	&& var(0) = 1 {
+		ChangeState{value: 1000}
+	}
+}
+
+#---------------------------------------------------------------------------
+#Special 2
+# Special 2
+if !AILevel
+&& command = "S"
+&& command = "holddown" {
+	if statetype != A
+	&& var(0) = 1 {
+		ChangeState{value: 1100}
+	}
+}
+
+#==================================================================================================
+#Universal Inputs
+#==================================================================================================
+#---------------------------------------------------------------------------
+#Throw
+# Throw
+if !AILevel
+&& command = "throw" {
+	if (statetype != A
+	&& ctrl)
+	|| ((stateno = [200,499]) || (stateno = [800,899])
+	&& time < 3) {
+		ChangeState{value: 900}
+	}
+}
+
+#---------------------------------------------------------------------------
+#Taunt
+# Taunt
+if !AILevel
+&& command = "start"
+&& statetype != A {
+	if var(0) = 1 {
+		ChangeState{value: 195}
+	}
+}
+
+#---------------------------------------------------------------------------
+#Super Jump
+# Super Jump
+if !AILevel
+&& command = "DU"
+&& statetype != A {
+	if ctrl
+	|| (power >= 500
+	&& var(5) = 1
+	&& (stateno = [200,499]) || (stateno = [800,899])) {
+		ChangeState{value: 60}
+	}
+}
+
+#---------------------------------------------------------------------------
+#Meter Dash Cancel
+# Meter Dash Cancel
+if !AILevel
+&& command = "meterdash"
+&& power >= 500
+&& var(2) = 0 {
+	if movetype = A
+	&& !ctrl
+	&& MoveContact > 0 {
+		ChangeState{value: 940}
+	}
+}
+
+#---------------------------------------------------------------------------
+#Dash Back
+# Dash Back
+if !AILevel
+&& command = "BB"
+&& statetype != A
+&& stateno != 105
+&& var(2) = 0 {
+	if ctrl {
+		ChangeState{value: 105}
+	}
+}
+
+#---------------------------------------------------------------------------
+#Dash Fwd
+# Dash Fwd
+if !AILevel
+&& command = "FF"
+&& statetype != A
+&& stateno != 100
+&& var(2) = 0 {
+	if ctrl {
+		ChangeState{value: 100}
+	}
+}
+
+#---------------------------------------------------------------------------
+#Air Dash Back
+# Air Dash Back
+if !AILevel
+&& command = "BB"
+&& statetype = A
+&& stateno != 115
+&& var(2) = 0 {
+	if ctrl {
+		ChangeState{value: 115}
+	}
+}
+
+#---------------------------------------------------------------------------
+#Air Dash Fwd
+# Air Dash Fwd
+if !AILevel
+&& command = "FF"
+&& statetype = A
+&& stateno != 110
+&& var(2) = 0 {
+	if ctrl {
+		ChangeState{value: 110}
+	}
+}
+
+#===========================================================================
+#---------------------------------------------------------------------------
+#Standing L
+# Standing L
+if !AILevel
+&& command = "L"
+&& command != "holddown" {
+	if (statetype != A
+	&& ctrl)
+	|| ((stateno = 200) || (stateno = 400)
+	&& var(5) = 1) {
+		ChangeState{value: 200}
+	}
+}
+
+#---------------------------------------------------------------------------
+#Standing H
+# Standing H
+if !AILevel
+&& command = "H"
+&& command != "holddown" {
+	if (statetype != A
+	&& ctrl)
+	|| ((stateno = 200) || (stateno = 400)
+	&& var(5) = 1) {
+		ChangeState{value: 210}
+	}
+}
+
+#---------------------------------------------------------------------------
+#Crouching L
+# Crouching L
+if !AILevel
+&& command = "L"
+&& command = "holddown" {
+	if (statetype != A
+	&& ctrl)
+	|| ((stateno = 200) || (stateno = 400)
+	&& var(5) = 1) {
+		ChangeState{value: 400}
+	}
+}
+
+#---------------------------------------------------------------------------
+#Crouching H
+# Crouching H
+if !AILevel
+&& command = "H"
+&& command = "holddown" {
+	if (statetype != A
+	&& ctrl)
+	|| ((stateno = 200) || (stateno = 400)
+	&& var(5) = 1) {
+		ChangeState{value: 410}
+	}
+}
+
+#---------------------------------------------------------------------------
+#Jumping L
+# Jumping L
+if !AILevel
+&& command = "L" {
+	if (statetype = A
+	&& ctrl)
+	|| (stateno = [600,610]
+	&& var(5) = 1) {
+		ChangeState{value: 600}
+	}
+}
+
+#---------------------------------------------------------------------------
+#Jumping H
+# Jumping H
+if !AILevel
+&& command = "H" {
+	if (stateno != 610
+	&& statetype = A
+	&& ctrl)
+	|| (stateno = 600
+	&& var(5) = 1)
+	|| (stateno = 610
+	&& time > 19) {
+		ChangeState{value: 610}
+	}
+}

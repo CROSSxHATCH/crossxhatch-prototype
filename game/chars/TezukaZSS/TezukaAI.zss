@@ -1,0 +1,253 @@
+[StateDef -4]
+
+ignoreHitPause if aiLevel > 0 && roundState = 2 && !isHelper && !standby && alive && numEnemy > 0 {
+    assertSpecial{flag: nojump; flag2: noairjump}
+    if ((p2StateType = L || map(tezukaSuperMix)) && stateType != A) || map(tezukaDashCombo) = 1 {
+        assertSpecial{flag: nocrouch}
+    }
+
+    let distance = p2Dist x;
+    let mirrorSuper = ((p2, name = "Tezuka") || (p2, name = "TezukaZSS")) && $distance >= -5 &&
+        ((p2StateNo = 3100 && $distance < 145) || (p2StateNo = 3000 && $distance < 210) ||
+            ((p2, numHelper(3006)) > 0 && inGuardDist));
+    # Keep the defense ready through super pause, including its first actionable frame.
+    if aiLevel >= 4 && $mirrorSuper && (ctrl && moveType = I || stateNo = [120, 155]) {
+        map(tezukaSuperGuard) := 1;
+        assertSpecial{flag: autoguard}
+        assertInput{flag: B}
+        assertCommand{name: "holdfwd"; buffer.time: 0}
+        assertCommand{name: "holdback"; buffer.time: 3}
+    } else if map(tezukaSuperGuard) {
+        map(tezukaSuperGuard) := 0;
+    }
+}
+
+[StateDef -3]
+
+if aiLevel > 0 && roundState = 2 && !isHelper && !standby && alive && numEnemy > 0 && !map(tezukaSuperGuard) {
+    let distance = p2Dist x;
+    let height = p2Dist y;
+    let grounded = p2StateType = S || p2StateType = C;
+    let roll = random;
+    let react = gameTime % (10 - aiLevel) = 0 && $roll < 330 + 75 * aiLevel;
+    let facingEnemy = $distance >= -5;
+    let enemyHit = p2MoveType = H && !(p2, ctrl) && p2StateType != L;
+    let hitstun = cond($enemyHit, (p2, getHitVar(hittime)), 0);
+    let wakeUp = p2StateNo = 5120;
+    let closingSpeed = -(p2, vel x) * (p2, facing) * facing;
+
+    # Pick a low, a same-side overhead, or a cross-up once per Super 1 cast.
+    if stateNo = 3000 && time = 0 {
+        map(tezukaSuperMix) := 1 + random % 3;
+    } else if map(tezukaSuperMix) && stateNo != 3000 &&
+        (moveType = H || stateNo = 52 || !$grounded || (numHelper(3005) = 0 && numHelper(3006) = 0)) {
+        map(tezukaSuperMix) := 0;
+    }
+
+    # Track the dash approach with 1 and a spent extension with 2.
+    if !$enemyHit || moveType = H {
+        map(tezukaDashCombo) := 0;
+    } else if map(tezukaDashCombo) = 1 && stateNo != 940 && stateNo != 100 {
+        map(tezukaDashCombo) := 2;
+    }
+
+    if map(tezukaAirCombo) && (p2MoveType != H || p2StateType != A || moveType = H ||
+        (stateNo != 40 && stateNo != 50 && stateNo != 600)) {
+        map(tezukaAirCombo) := 0;
+    }
+
+    # Preserve directional input during jump startup and while advancing in the ground dash.
+    if stateNo = 40 || (stateNo = 100 && time < 24 && $distance > 42 &&
+        (!inGuardDist || map(tezukaDashCombo) = 1)) {
+        if stateNo = 40 && (map(tezukaAirCombo) || map(tezukaSuperMix)) {
+            assertCommand{name: "holdback"; buffer.time: 0}
+        }
+        assertCommand{name: "holdfwd"; buffer.time: ifElse(stateNo = 40 && map(tezukaSuperMix) = 2, 0, 1)}
+    }
+
+    if stateNo = 5050 && canRecover && $react {
+        assertCommand{name: "recovery"; buffer.time: 3}
+    } else if map(tezukaSuperMix) && stateNo != 3000 && ctrl {
+        let mix = map(tezukaSuperMix);
+        # Use a same-side overhead when the corner leaves no landing room behind P2.
+        if stateType != A && $mix = 3 && frontEdgeBodyDist < $distance + 28 {
+            map(tezukaSuperMix) := 2;
+            let mix = 2;
+        }
+
+        if stateType != A && $facingEnemy {
+            let range = ifElse($mix = 3, 64, ifElse($mix = 2, 40, 57));
+            let arrival = 0;
+            if numHelper(3006) > 0 {
+                let arrival = ceil(max(0, (helper(3006), p2Dist x) - 12) / 9.5);
+            } else if numHelper(3005) > 0 {
+                let arrival = max(0, 45 - (helper(3005), time)) +
+                    ceil(max(0, (helper(3005), p2Dist x) - 49) / 9.5);
+            }
+
+            assertSpecial{flag: nocrouch}
+            assertCommand{name: "holdback"; buffer.time: 0}
+            if $distance > $range {
+                assertCommand{name: "holdfwd"; buffer.time: 1}
+                if stateNo != 100 && !var(2) {
+                    changeState{value: 100}
+                } else if stateNo != 100 && stateNo != 20 {
+                    changeState{value: 20}
+                }
+            } else if $mix = 3 && stateNo = 100 {
+                # Brake before takeoff so the run jump does not carry the heavy out of range.
+                assertCommand{name: "holdfwd"; buffer.time: 0}
+                changeState{value: 0}
+            } else if $arrival <= ifElse($mix = 1, 7, 36) {
+                if $mix = 1 {
+                    map(tezukaSuperMix) := 0;
+                    changeState{value: 400}
+                } else {
+                    map(tezukaSuperSide) := facing;
+                    assertCommand{name: "holdfwd"; buffer.time: ifElse($mix = 3, 4, 0)}
+                    changeState{value: 40; ctrl: 0}
+                }
+            } else {
+                assertCommand{name: "holdfwd"; buffer.time: 0}
+                if stateNo = 100 || stateNo = 20 {
+                    changeState{value: 0}
+                }
+            }
+        } else if stateNo = 50 && vel y > 0 && pos y = [-67, -32] && abs($distance) <= 56 {
+            let crossed = $distance * facing * map(tezukaSuperSide) < -3;
+            if $mix = 2 || $crossed || pos y >= -48 {
+                if $distance < 0 {
+                    turn{}
+                }
+                map(tezukaSuperMix) := 0;
+                changeState{value: 610}
+            }
+        }
+    } else if map(tezukaDashCombo) = 1 && stateNo = 100 && ctrl {
+        if $grounded && $facingEnemy && $hitstun >= 6 && $distance <= 72 {
+            map(tezukaDashCombo) := 2;
+            changeState{value: 400}
+        }
+        if $hitstun < 6 || !$grounded || !$facingEnemy {
+            map(tezukaDashCombo) := 2;
+        }
+    } else if map(tezukaAirCombo) && stateNo = 600 && moveHit && $facingEnemy {
+        map(tezukaAirCombo) := 0;
+        changeState{value: 610}
+    } else if !ctrl && moveType = A && moveHit && $enemyHit && $facingEnemy {
+        # Chase a confirmed launcher with a forward jump.
+        if aiLevel >= 3 && stateNo = 1100 && p2StateType = A && $distance < 62 && $height >= -60 {
+            map(tezukaAirCombo) := 1;
+            assertCommand{name: "holdback"; buffer.time: 0}
+            assertCommand{name: "holdfwd"; buffer.time: 6}
+            changeState{value: 40; ctrl: 0}
+        }
+        # Confirm into legal cancels. Reserve meter dash for hits outside DP and low-kick range.
+        if stateType != A {
+            if (stateNo = 210 || stateNo = 410 || stateNo = 1100) && $grounded && $distance < 52 &&
+                power >= 1000 && aiLevel >= 4 && ($roll < 500 || power >= 1750) {
+                changeState{value: 3100}
+            }
+            if (stateNo = 200 || stateNo = 400) && aiLevel >= 2 && $distance < 85 && $roll < 550 + aiLevel * 50 {
+                if !$grounded && $distance < 52 && $height >= -82 && $hitstun >= 7 {
+                    changeState{value: 410}
+                } else if $grounded && $hitstun >= 7 {
+                    changeState{value: 210}
+                }
+            }
+            if (stateNo = 210 || stateNo = 410) && aiLevel >= 2 && $roll < 420 + aiLevel * 60 {
+                if $distance < 57 && $height >= -73 && ($hitstun >= 6 || !$grounded) {
+                    changeState{value: 1100}
+                }
+                # Leave at least six ticks for 2L after the dash closes the remaining distance.
+                if aiLevel >= 5 && power >= 500 && !var(2) && !map(tezukaDashCombo) &&
+                    $grounded && $distance = [73, 94] && $hitstun >= 10 &&
+                    $distance - 72 <= ($hitstun - 7) * 4 {
+                    map(tezukaDashCombo) := 1;
+                    assertSpecial{flag: nocrouch}
+                    changeState{value: 940}
+                }
+                if $grounded && $distance < 145 && numHelper(1005) = 0 {
+                    changeState{value: 1000}
+                }
+            }
+        } else if stateNo = 600 && aiLevel >= 3 && $distance < 62 && $height = [-34, 78] && $roll < 650 {
+            changeState{value: 610}
+        }
+    } else if map(tezukaAirCombo) && stateNo = 50 && ctrl {
+        if $facingEnemy && $distance < 60 && $height = [-42, 55] {
+            changeState{value: 600}
+        }
+    } else if aiLevel >= 4 && ctrl && moveType != H && stateType != A && $grounded && $facingEnemy &&
+        $react && p2MoveType = A && !(p2, moveContact) && (p2, animTime) = [-10, -5] && $distance <= 88 {
+        # Use the last stretch of an opponent's whiff to take a turn with a fast poke.
+        changeState{value: ifElse($distance <= 63 && p2StateType = C, 400, 210)}
+    } else if (stateNo = [120, 155] && inGuardDist) ||
+        (ctrl && inGuardDist && p2StateType != L && $react && $roll < 250 + aiLevel * 82 &&
+            (p2StateType != A || stateType = A || $distance > 52 || $height < -90)) {
+        assertInput{flag: B}
+        assertCommand{name: "holdback"; buffer.time: 3}
+        if stateType != A && p2StateType = C {
+            assertInput{flag: D}
+            assertCommand{name: "holddown"; buffer.time: 3}
+        }
+    } else if ctrl && moveType != H && $facingEnemy {
+        if stateType = A && $react && p2StateType != L && $distance < 64 && $height = [-30, 82] &&
+            (vel y >= 0 || p2StateType = A) {
+            changeState{value: ifElse($roll < 400, 600, 610)}
+        } else if stateType != A && p2StateType = L {
+            # Walk to low-kick range and time the active frames for the end of get-up.
+            if aiLevel >= 3 && $wakeUp && (p2, animTime) = [-2, 0] && $distance <= 66 {
+                changeState{value: 400}
+            }
+            assertCommand{name: "holddown"; buffer.time: 0}
+            assertCommand{name: "holdback"; buffer.time: 0}
+            if $distance > 47 {
+                assertCommand{name: "holdfwd"; buffer.time: 1}
+                if stateNo != 20 && stateNo != 100 {
+                    changeState{value: 20}
+                }
+            } else {
+                assertCommand{name: "holdfwd"; buffer.time: 0}
+                if stateNo = 20 {
+                    changeState{value: 0}
+                }
+            }
+        } else if stateType != A {
+            if $react {
+                if p2StateType = A && $distance < 52 && $height = [-90, -8] && (p2, vel y) > -2 {
+                    changeState{value: ifElse(aiLevel >= 4 && $roll < 570, 1100, 410)}
+                }
+                if $grounded {
+                    if $distance <= 38 {
+                        changeState{value: ifElse(p2StateType = C || $roll < 380, 400, 200)}
+                    }
+                    if $distance <= 85 {
+                        changeState{value: ifElse($distance < 65 && (p2StateType = C || $roll < 340), 400, 210)}
+                    }
+                    if $distance = [100, 195] && p2MoveType != A && $closingSpeed < 3 {
+                        if aiLevel >= 5 && power >= 1000 && numHelper(3005) = 0 && $roll < 210 {
+                            changeState{value: 3000}
+                        }
+                        if numHelper(1005) = 0 && $roll < 530 {
+                            changeState{value: 1000}
+                        }
+                    }
+                }
+                if $distance = [72, 112] && stateNo != 100 && p2StateType != L && !inGuardDist && $roll < 95 {
+                    assertCommand{name: "holdfwd"; buffer.time: 6}
+                    changeState{value: 40}
+                }
+                if $distance > 95 && stateNo != 100 && !var(2) && !inGuardDist && aiLevel >= 3 && $roll < 365 {
+                    changeState{value: 100}
+                }
+            }
+            if aiLevel >= 4 && $distance = [51, 78] && $closingSpeed > 2 && backEdgeBodyDist > 33 && !inGuardDist {
+                assertCommand{name: "holdfwd"; buffer.time: 0}
+                assertCommand{name: "holdback"; buffer.time: 1}
+            } else if $distance > 58 && !inGuardDist && stateNo != 100 {
+                assertCommand{name: "holdfwd"; buffer.time: 1}
+            }
+        }
+    }
+}

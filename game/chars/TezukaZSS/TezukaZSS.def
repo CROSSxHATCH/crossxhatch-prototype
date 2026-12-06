@@ -1,0 +1,37 @@
+[Info]
+name = "TezukaZSS"
+displayname = "Tezuka"
+versiondate = 11,14,2026
+mugenversion = 1.0
+author = "StarStomp623"
+pal.defaults = 1,2,3,4
+localcoord = 320,240
+
+[Files]
+cmd     = Tezuka.cmd
+cns     = Tezuka.const
+st      = Tezuka.zss
+st1     = TezukaB.zss
+st2     = TezukaD.zss
+st3     = TezukaS.zss
+st4     = TezukaH.zss
+st5     = TezukaAI.zss
+st6     = TezukaCommands.zss
+stcommon = common1.cns.zss
+sprite  = Tezuka.sff
+anim    = Tezuka.air
+sound   = Tezuka.snd
+ai      = Tezuka.ai
+movelist = Tezuka.dat
+trials	= TezukaT.def
+
+[Shaders]
+tezuka_dash_trail = dash-trail.frag
+
+[Palette Keymap]
+x = 4
+y = 5
+z = 6
+a = 1
+b = 2
+c = 3
