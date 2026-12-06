@@ -1,0 +1,1322 @@
+# Training Mode Attack Data Display System by Phantom.of.the.Server
+# Created for the Ikemen GO engine
+
+# See the readme for installation instructions
+
+
+#===============================================================================
+# Configuration
+#===============================================================================
+
+[Function fPotSAttackDataConfig()]
+
+# Attack data fields
+mapset{map: "_pots_attackdata_cfg_show_hitdamage"; value: 1}				# Damage of the last hit
+mapset{map: "_pots_attackdata_cfg_show_combodamage"; value: 1}				# Damage of the last combo
+mapset{map: "_pots_attackdata_cfg_show_maxdamage"; value: 1}				# Highest combo damage
+mapset{map: "_pots_attackdata_cfg_show_maxcombo"; value: 1}					# Longest combo
+mapset{map: "_pots_attackdata_cfg_show_startup"; value: 1}					# Frames until active
+mapset{map: "_pots_attackdata_cfg_show_active"; value: 1}					# Active frames
+mapset{map: "_pots_attackdata_cfg_show_recovery"; value: 1}					# Frames after active until the player can act
+mapset{map: "_pots_attackdata_cfg_show_advantage"; value: 1}				# Frame advantage
+mapset{map: "_pots_attackdata_cfg_show_starter"; value: 0}					# Frames until the hit. Uses the module's old startup calculation
+mapset{map: "_pots_attackdata_cfg_show_interval"; value: 1}					# Frames the dummy could act before the hit
+
+# Text
+mapset{map: "_pots_attackdata_cfg_starthidden"; value: 1}					# Hide text by default
+mapset{map: "_pots_attackdata_cfg_font"; value: -1}							# Lifebar font number. Default -1 (debug font)
+mapset{map: "_pots_attackdata_cfg_layer"; value: 0}							# Layer number for text. 0 behind chars. 1 in front
+mapset{map: "_pots_attackdata_cfg_text_x"; value: 0}						# X offset from screen center. Default 0
+mapset{map: "_pots_attackdata_cfg_text_y"; value: 35}						# Y offset from top of screen. Default 35
+mapset{map: "_pots_attackdata_cfg_text_scale"; value: 0.50}					# Font scale. Default 0.50
+mapset{map: "_pots_attackdata_cfg_text_tablewidth"; value: 70}				# Width of the text table, from the labels to the values. Default 70
+mapset{map: "_pots_attackdata_cfg_text_linespacing"; value: 7}				# Text line spacing. Default 7
+mapset{map: "_pots_attackdata_cfg_advantage_color"; value: 1}				# Color coded frame advantage value
+mapset{map: "_pots_attackdata_cfg_text_shadow"; value: 1}					# Draw shadows under text
+
+# Background box
+# Drawn by stretching the font's "|" character
+# Note: Ikemen GO 1.0 has a bug where it draws stretched TTF text too high. Y offset needs to be adjusted in nightly builds
+mapset{map: "_pots_attackdata_cfg_text_background"; value: 1}				# Draw a box behind the data
+mapset{map: "_pots_attackdata_cfg_text_background_r"; value: 0}				# Box color. Red
+mapset{map: "_pots_attackdata_cfg_text_background_g"; value: 0}				# Box color. Green
+mapset{map: "_pots_attackdata_cfg_text_background_b"; value: 0}				# Box color. Blue
+mapset{map: "_pots_attackdata_cfg_text_background_a"; value: 128}			# Box alpha. 0 to 255
+mapset{map: "_pots_attackdata_cfg_text_background_scale_x"; value: 56}		# Box horizontal scale. Default 56
+mapset{map: "_pots_attackdata_cfg_text_background_scale_y"; value: 5.7}		# Box vertical scale. Default 5.7
+mapset{map: "_pots_attackdata_cfg_text_background_offset_x"; value: 0}		# Box X offset from the table center. Default 0
+mapset{map: "_pots_attackdata_cfg_text_background_offset_y"; value: 50}		# Box Y offset from the text. Default 50
+
+# Dynamic text position
+mapset{map: "_pots_attackdata_cfg_text_dynamic"; value: 1}					# Move text based on which side of the screen the training dummy is on
+mapset{map: "_pots_attackdata_cfg_text_dynamic_offset"; value: -60}			# X offset from screen center when the dummy is on the right. Mirrored on the left. Default -80
+mapset{map: "_pots_attackdata_cfg_text_dynamic_deadzone"; value: 40}		# Dummy distance from screen center that triggers a side switch. Default 40
+mapset{map: "_pots_attackdata_cfg_text_dynamic_speed"; value: 0.25}			# How fast the text slides. 1 is instant
+
+# Guard level indication
+mapset{map: "_pots_attackdata_cfg_guardlevel"; value: 1}					# Display which way attacks should be guarded
+mapset{map: "_pots_attackdata_cfg_guardlevel_first_only"; value: 0}			# Enable to only display for the first hit that is not guarded
+mapset{map: "_pots_attackdata_cfg_guardlevel_crossup_frames"; value: 10}	# Number of frames during which an attack is considered a crossup
+mapset{map: "_pots_attackdata_cfg_guardlevel_font"; value: -1}				# Lifebar font number. Default -1 (debug font)
+mapset{map: "_pots_attackdata_cfg_guardlevel_scale"; value: 0.50}			# Font scale. Default 0.50
+mapset{map: "_pots_attackdata_cfg_guardlevel_linespacing"; value: 8}		# Space between guard level and crossup indicator
+mapset{map: "_pots_attackdata_cfg_guardlevel_meaty"; value: 1}				# Display meaty hits and how many frames the hitbox waited before the hit. Combo starters only
+
+
+#===============================================================================
+# Main text line rendering
+#===============================================================================
+
+# Ikemen GO 1.0 has no string variables, so labels are temporarily passed as numbers
+# 0 Hit Damage, 1 Combo Damage, 2 Max Damage, 3 Max Combo, 4 Startup
+# 5 Active, 6 Recovery, 7 Advantage, 8 Starter, 9 Interval
+# Plus adds a plus sign before the value
+[Function fPotSAttackDataLine(label, plus, value, line, r, g, b)]
+
+let font = map(_pots_attackdata_cfg_font);
+let layer = map(_pots_attackdata_cfg_layer);
+let scale = map(_pots_attackdata_cfg_text_scale);
+let baseX = map(_pots_attackdata_text_x);
+let baseY = map(_pots_attackdata_cfg_text_y) + $line * map(_pots_attackdata_cfg_text_linespacing);
+let tableWidth = map(_pots_attackdata_cfg_text_tablewidth);
+
+# Pass 0 draws the shadow and pass 1 the main text, so each text only needs writing once
+for pass = ifElse(map(_pots_attackdata_cfg_text_shadow), 0, 1); 1; 1 {
+	let offset = ifElse($pass = 0, $scale * 1.0, 0);
+	let x = $baseX + $offset;
+	let y = $baseY + $offset;
+	# Labels are always white, values use the given color
+	let labelColor = ifElse($pass = 0, 0, 255);
+	let valueR = ifElse($pass = 0, 0, $r);
+	let valueG = ifElse($pass = 0, 0, $g);
+	let valueB = ifElse($pass = 0, 0, $b);
+
+	# Label is left aligned and value right aligned, so the pair spans the table width
+	if $label = 0 {
+		text{
+			font: F $font;
+			text: "Hit Damage";
+			removetime: 1;
+			layerno: $layer;
+			align: 1;
+			localcoord: 320, 240;
+			pos: $x, $y;
+			scale: $scale, $scale;
+			color: $labelColor, $labelColor, $labelColor;
+		}
+	} else if $label = 1 {
+		text{
+			font: F $font;
+			text: "Combo Damage";
+			removetime: 1;
+			layerno: $layer;
+			align: 1;
+			localcoord: 320, 240;
+			pos: $x, $y;
+			scale: $scale, $scale;
+			color: $labelColor, $labelColor, $labelColor;
+		}
+	} else if $label = 2 {
+		text{
+			font: F $font;
+			text: "Max Damage";
+			removetime: 1;
+			layerno: $layer;
+			align: 1;
+			localcoord: 320, 240;
+			pos: $x, $y;
+			scale: $scale, $scale;
+			color: $labelColor, $labelColor, $labelColor;
+		}
+	} else if $label = 3 {
+		text{
+			font: F $font;
+			text: "Max Combo";
+			removetime: 1;
+			layerno: $layer;
+			align: 1;
+			localcoord: 320, 240;
+			pos: $x, $y;
+			scale: $scale, $scale;
+			color: $labelColor, $labelColor, $labelColor;
+		}
+	} else if $label = 4 {
+		text{
+			font: F $font;
+			text: "Startup";
+			removetime: 1;
+			layerno: $layer;
+			align: 1;
+			localcoord: 320, 240;
+			pos: $x, $y;
+			scale: $scale, $scale;
+			color: $labelColor, $labelColor, $labelColor;
+		}
+	} else if $label = 5 {
+		text{
+			font: F $font;
+			text: "Active";
+			removetime: 1;
+			layerno: $layer;
+			align: 1;
+			localcoord: 320, 240;
+			pos: $x, $y;
+			scale: $scale, $scale;
+			color: $labelColor, $labelColor, $labelColor;
+		}
+	} else if $label = 6 {
+		text{
+			font: F $font;
+			text: "Recovery";
+			removetime: 1;
+			layerno: $layer;
+			align: 1;
+			localcoord: 320, 240;
+			pos: $x, $y;
+			scale: $scale, $scale;
+			color: $labelColor, $labelColor, $labelColor;
+		}
+	} else if $label = 7 {
+		text{
+			font: F $font;
+			text: "Advantage";
+			removetime: 1;
+			layerno: $layer;
+			align: 1;
+			localcoord: 320, 240;
+			pos: $x, $y;
+			scale: $scale, $scale;
+			color: $labelColor, $labelColor, $labelColor;
+		}
+	} else if $label = 8 {
+		text{
+			font: F $font;
+			text: "Starter";
+			removetime: 1;
+			layerno: $layer;
+			align: 1;
+			localcoord: 320, 240;
+			pos: $x, $y;
+			scale: $scale, $scale;
+			color: $labelColor, $labelColor, $labelColor;
+		}
+	} else if $label = 9 {
+		text{
+			font: F $font;
+			text: "Interval";
+			removetime: 1;
+			layerno: $layer;
+			align: 1;
+			localcoord: 320, 240;
+			pos: $x, $y;
+			scale: $scale, $scale;
+			color: $labelColor, $labelColor, $labelColor;
+		}
+	}
+
+	if $plus {
+		text{
+			font: F $font;
+			text: "+%d";
+			params: ceil($value);
+			removetime: 1;
+			layerno: $layer;
+			align: -1;
+			localcoord: 320, 240;
+			pos: $x + $tableWidth, $y;
+			scale: $scale, $scale;
+			color: $valueR, $valueG, $valueB;
+		}
+	} else {
+		text{
+			font: F $font;
+			text: "%d";
+			params: ceil($value);
+			removetime: 1;
+			layerno: $layer;
+			align: -1;
+			localcoord: 320, 240;
+			pos: $x + $tableWidth, $y;
+			scale: $scale, $scale;
+			color: $valueR, $valueG, $valueB;
+		}
+	}
+}
+
+
+#===============================================================================
+# Guard level text display
+#===============================================================================
+
+# Popup texts are also passed as numbers
+# 0 MID, 1 HIGH, 2 LOW, 3 AIR OK, 4 GROUND, 5 AIR ONLY, 6 THROW, 7 NONE, 8 CROSSUP, 9 MEATY
+# Value is only used by MEATY
+[Function fPotSAttackDataLevelText(id, value, y, velx, vely, r, g, b)]
+
+let font = map(_pots_attackdata_cfg_guardlevel_font);
+let scale = map(_pots_attackdata_cfg_guardlevel_scale);
+
+# Pass 0 draws the shadow and pass 1 the main text
+for pass = ifElse(map(_pots_attackdata_cfg_text_shadow), 0, 1); 1; 1 {
+	let offset = ifElse($pass = 0, $scale * 1.0, 0);
+	let x = map(_pots_attackdata_levelposx) + $offset;
+	let ty = $y + $offset;
+	let tr = ifElse($pass = 0, 0, $r);
+	let tg = ifElse($pass = 0, 0, $g);
+	let tb = ifElse($pass = 0, 0, $b);
+
+	if $id = 0 {
+		text{
+			font: F $font;
+			text: "MID";
+			removetime: 30;
+			layerno: 1;
+			align: 0;
+			localcoord: 320, 240;
+			pos: $x, $ty;
+			velocity: $velx, $vely;
+			friction: 0.95, 0.95;
+			scale: $scale, $scale;
+			color: $tr, $tg, $tb;
+		}
+	} else if $id = 1 {
+		text{
+			font: F $font;
+			text: "HIGH";
+			removetime: 30;
+			layerno: 1;
+			align: 0;
+			localcoord: 320, 240;
+			pos: $x, $ty;
+			velocity: $velx, $vely;
+			friction: 0.95, 0.95;
+			scale: $scale, $scale;
+			color: $tr, $tg, $tb;
+		}
+	} else if $id = 2 {
+		text{
+			font: F $font;
+			text: "LOW";
+			removetime: 30;
+			layerno: 1;
+			align: 0;
+			localcoord: 320, 240;
+			pos: $x, $ty;
+			velocity: $velx, $vely;
+			friction: 0.95, 0.95;
+			scale: $scale, $scale;
+			color: $tr, $tg, $tb;
+		}
+	} else if $id = 3 {
+		text{
+			font: F $font;
+			text: "AIR OK";
+			removetime: 30;
+			layerno: 1;
+			align: 0;
+			localcoord: 320, 240;
+			pos: $x, $ty;
+			velocity: $velx, $vely;
+			friction: 0.95, 0.95;
+			scale: $scale, $scale;
+			color: $tr, $tg, $tb;
+		}
+	} else if $id = 4 {
+		text{
+			font: F $font;
+			text: "GROUND";
+			removetime: 30;
+			layerno: 1;
+			align: 0;
+			localcoord: 320, 240;
+			pos: $x, $ty;
+			velocity: $velx, $vely;
+			friction: 0.95, 0.95;
+			scale: $scale, $scale;
+			color: $tr, $tg, $tb;
+		}
+	} else if $id = 5 {
+		text{
+			font: F $font;
+			text: "AIR ONLY";
+			removetime: 30;
+			layerno: 1;
+			align: 0;
+			localcoord: 320, 240;
+			pos: $x, $ty;
+			velocity: $velx, $vely;
+			friction: 0.95, 0.95;
+			scale: $scale, $scale;
+			color: $tr, $tg, $tb;
+		}
+	} else if $id = 6 {
+		text{
+			font: F $font;
+			text: "THROW";
+			removetime: 30;
+			layerno: 1;
+			align: 0;
+			localcoord: 320, 240;
+			pos: $x, $ty;
+			velocity: $velx, $vely;
+			friction: 0.95, 0.95;
+			scale: $scale, $scale;
+			color: $tr, $tg, $tb;
+		}
+	} else if $id = 7 {
+		text{
+			font: F $font;
+			text: "NONE";
+			removetime: 30;
+			layerno: 1;
+			align: 0;
+			localcoord: 320, 240;
+			pos: $x, $ty;
+			velocity: $velx, $vely;
+			friction: 0.95, 0.95;
+			scale: $scale, $scale;
+			color: $tr, $tg, $tb;
+		}
+	} else if $id = 8 {
+		text{
+			font: F $font;
+			text: "CROSSUP";
+			removetime: 30;
+			layerno: 1;
+			align: 0;
+			localcoord: 320, 240;
+			pos: $x, $ty;
+			velocity: $velx, $vely;
+			friction: 0.95, 0.95;
+			scale: $scale, $scale;
+			color: $tr, $tg, $tb;
+		}
+	} else if $id = 9 {
+		text{
+			font: F $font;
+			text: "MEATY +%d";
+			params: ceil($value);
+			removetime: 30;
+			layerno: 1;
+			align: 0;
+			localcoord: 320, 240;
+			pos: $x, $ty;
+			velocity: $velx, $vely;
+			friction: 0.95, 0.95;
+			scale: $scale, $scale;
+			color: $tr, $tg, $tb;
+		}
+	} else if $id = 10 {
+		text{
+			font: F $font;
+			text: "REVERSAL";
+			removetime: 30;
+			layerno: 1;
+			align: 0;
+			localcoord: 320, 240;
+			pos: $x, $ty;
+			velocity: $velx, $vely;
+			friction: 0.95, 0.95;
+			scale: $scale, $scale;
+			color: $tr, $tg, $tb;
+		}
+	}
+}
+
+
+#===============================================================================
+# Dummy vulnerability check
+#===============================================================================
+
+# Whether the dummy can currently be hit by a player's or helper's HitDef
+# Same attribute test as clashing.zss, covering normal attacks, throws and projectiles
+# Mugen chars are really checked with their current statetype instead of the HitDef's SCA, but this is close enough
+# Lying down and no hurtbox also mean the dummy can't be hit
+[Function fPotSAttackDataCanHit(player, idx) ret]
+let ret = 1;
+# Check the attack class first, then the level, so only the relevant pairs are tested
+if root, stateType = L || root, animElemVar(numclsn2) = 0 {
+	let ret = 0;
+} else if player($player), helperIndex($idx), hitDefAttr = SCA, AA { # Normal attacks
+	if player($player), helperIndex($idx), hitDefAttr = SCA, NA {
+		if player($player), helperIndex($idx), hitDefAttr = S, NA && !root, hitByAttr(S, NA) {
+			let ret = 0;
+		} else if player($player), helperIndex($idx), hitDefAttr = C, NA && !root, hitByAttr(C, NA) {
+			let ret = 0;
+		} else if player($player), helperIndex($idx), hitDefAttr = A, NA && !root, hitByAttr(A, NA) {
+			let ret = 0;
+		}
+	} else if player($player), helperIndex($idx), hitDefAttr = SCA, SA {
+		if player($player), helperIndex($idx), hitDefAttr = S, SA && !root, hitByAttr(S, SA) {
+			let ret = 0;
+		} else if player($player), helperIndex($idx), hitDefAttr = C, SA && !root, hitByAttr(C, SA) {
+			let ret = 0;
+		} else if player($player), helperIndex($idx), hitDefAttr = A, SA && !root, hitByAttr(A, SA) {
+			let ret = 0;
+		}
+	} else if player($player), helperIndex($idx), hitDefAttr = SCA, HA {
+		if player($player), helperIndex($idx), hitDefAttr = S, HA && !root, hitByAttr(S, HA) {
+			let ret = 0;
+		} else if player($player), helperIndex($idx), hitDefAttr = C, HA && !root, hitByAttr(C, HA) {
+			let ret = 0;
+		} else if player($player), helperIndex($idx), hitDefAttr = A, HA && !root, hitByAttr(A, HA) {
+			let ret = 0;
+		}
+	}
+} else if player($player), helperIndex($idx), hitDefAttr = SCA, AT { # Throws
+	if player($player), helperIndex($idx), hitDefAttr = SCA, NT {
+		if player($player), helperIndex($idx), hitDefAttr = S, NT && !root, hitByAttr(S, NT) {
+			let ret = 0;
+		} else if player($player), helperIndex($idx), hitDefAttr = C, NT && !root, hitByAttr(C, NT) {
+			let ret = 0;
+		} else if player($player), helperIndex($idx), hitDefAttr = A, NT && !root, hitByAttr(A, NT) {
+			let ret = 0;
+		}
+	} else if player($player), helperIndex($idx), hitDefAttr = SCA, ST {
+		if player($player), helperIndex($idx), hitDefAttr = S, ST && !root, hitByAttr(S, ST) {
+			let ret = 0;
+		} else if player($player), helperIndex($idx), hitDefAttr = C, ST && !root, hitByAttr(C, ST) {
+			let ret = 0;
+		} else if player($player), helperIndex($idx), hitDefAttr = A, ST && !root, hitByAttr(A, ST) {
+			let ret = 0;
+		}
+	} else if player($player), helperIndex($idx), hitDefAttr = SCA, HT {
+		if player($player), helperIndex($idx), hitDefAttr = S, HT && !root, hitByAttr(S, HT) {
+			let ret = 0;
+		} else if player($player), helperIndex($idx), hitDefAttr = C, HT && !root, hitByAttr(C, HT) {
+			let ret = 0;
+		} else if player($player), helperIndex($idx), hitDefAttr = A, HT && !root, hitByAttr(A, HT) {
+			let ret = 0;
+		}
+	}
+} else if player($player), helperIndex($idx), hitDefAttr = SCA, AP { # Projectiles
+	if player($player), helperIndex($idx), hitDefAttr = SCA, NP {
+		if player($player), helperIndex($idx), hitDefAttr = S, NP && !root, hitByAttr(S, NP) {
+			let ret = 0;
+		} else if player($player), helperIndex($idx), hitDefAttr = C, NP && !root, hitByAttr(C, NP) {
+			let ret = 0;
+		} else if player($player), helperIndex($idx), hitDefAttr = A, NP && !root, hitByAttr(A, NP) {
+			let ret = 0;
+		}
+	} else if player($player), helperIndex($idx), hitDefAttr = SCA, SP {
+		if player($player), helperIndex($idx), hitDefAttr = S, SP && !root, hitByAttr(S, SP) {
+			let ret = 0;
+		} else if player($player), helperIndex($idx), hitDefAttr = C, SP && !root, hitByAttr(C, SP) {
+			let ret = 0;
+		} else if player($player), helperIndex($idx), hitDefAttr = A, SP && !root, hitByAttr(A, SP) {
+			let ret = 0;
+		}
+	} else if player($player), helperIndex($idx), hitDefAttr = SCA, HP {
+		if player($player), helperIndex($idx), hitDefAttr = S, HP && !root, hitByAttr(S, HP) {
+			let ret = 0;
+		} else if player($player), helperIndex($idx), hitDefAttr = C, HP && !root, hitByAttr(C, HP) {
+			let ret = 0;
+		} else if player($player), helperIndex($idx), hitDefAttr = A, HP && !root, hitByAttr(A, HP) {
+			let ret = 0;
+		}
+	}
+}
+
+# Same as above but for a real projectile, using its index in the projectile list
+[Function fPotSAttackDataProjCanHit(player, idx) ret]
+let ret = 1;
+# Check the attack class first, then the level, so only the relevant pairs are tested
+if root, stateType = L || root, animElemVar(numclsn2) = 0 {
+	let ret = 0;
+} else if player($player), projVar(-1, $idx, attr) = SCA, AA { # Normal attacks
+	if player($player), projVar(-1, $idx, attr) = SCA, NA {
+		if player($player), projVar(-1, $idx, attr) = S, NA && !root, hitByAttr(S, NA) {
+			let ret = 0;
+		} else if player($player), projVar(-1, $idx, attr) = C, NA && !root, hitByAttr(C, NA) {
+			let ret = 0;
+		} else if player($player), projVar(-1, $idx, attr) = A, NA && !root, hitByAttr(A, NA) {
+			let ret = 0;
+		}
+	} else if player($player), projVar(-1, $idx, attr) = SCA, SA {
+		if player($player), projVar(-1, $idx, attr) = S, SA && !root, hitByAttr(S, SA) {
+			let ret = 0;
+		} else if player($player), projVar(-1, $idx, attr) = C, SA && !root, hitByAttr(C, SA) {
+			let ret = 0;
+		} else if player($player), projVar(-1, $idx, attr) = A, SA && !root, hitByAttr(A, SA) {
+			let ret = 0;
+		}
+	} else if player($player), projVar(-1, $idx, attr) = SCA, HA {
+		if player($player), projVar(-1, $idx, attr) = S, HA && !root, hitByAttr(S, HA) {
+			let ret = 0;
+		} else if player($player), projVar(-1, $idx, attr) = C, HA && !root, hitByAttr(C, HA) {
+			let ret = 0;
+		} else if player($player), projVar(-1, $idx, attr) = A, HA && !root, hitByAttr(A, HA) {
+			let ret = 0;
+		}
+	}
+} else if player($player), projVar(-1, $idx, attr) = SCA, AT { # Throws
+	if player($player), projVar(-1, $idx, attr) = SCA, NT {
+		if player($player), projVar(-1, $idx, attr) = S, NT && !root, hitByAttr(S, NT) {
+			let ret = 0;
+		} else if player($player), projVar(-1, $idx, attr) = C, NT && !root, hitByAttr(C, NT) {
+			let ret = 0;
+		} else if player($player), projVar(-1, $idx, attr) = A, NT && !root, hitByAttr(A, NT) {
+			let ret = 0;
+		}
+	} else if player($player), projVar(-1, $idx, attr) = SCA, ST {
+		if player($player), projVar(-1, $idx, attr) = S, ST && !root, hitByAttr(S, ST) {
+			let ret = 0;
+		} else if player($player), projVar(-1, $idx, attr) = C, ST && !root, hitByAttr(C, ST) {
+			let ret = 0;
+		} else if player($player), projVar(-1, $idx, attr) = A, ST && !root, hitByAttr(A, ST) {
+			let ret = 0;
+		}
+	} else if player($player), projVar(-1, $idx, attr) = SCA, HT {
+		if player($player), projVar(-1, $idx, attr) = S, HT && !root, hitByAttr(S, HT) {
+			let ret = 0;
+		} else if player($player), projVar(-1, $idx, attr) = C, HT && !root, hitByAttr(C, HT) {
+			let ret = 0;
+		} else if player($player), projVar(-1, $idx, attr) = A, HT && !root, hitByAttr(A, HT) {
+			let ret = 0;
+		}
+	}
+} else if player($player), projVar(-1, $idx, attr) = SCA, AP { # Projectiles
+	if player($player), projVar(-1, $idx, attr) = SCA, NP {
+		if player($player), projVar(-1, $idx, attr) = S, NP && !root, hitByAttr(S, NP) {
+			let ret = 0;
+		} else if player($player), projVar(-1, $idx, attr) = C, NP && !root, hitByAttr(C, NP) {
+			let ret = 0;
+		} else if player($player), projVar(-1, $idx, attr) = A, NP && !root, hitByAttr(A, NP) {
+			let ret = 0;
+		}
+	} else if player($player), projVar(-1, $idx, attr) = SCA, SP {
+		if player($player), projVar(-1, $idx, attr) = S, SP && !root, hitByAttr(S, SP) {
+			let ret = 0;
+		} else if player($player), projVar(-1, $idx, attr) = C, SP && !root, hitByAttr(C, SP) {
+			let ret = 0;
+		} else if player($player), projVar(-1, $idx, attr) = A, SP && !root, hitByAttr(A, SP) {
+			let ret = 0;
+		}
+	} else if player($player), projVar(-1, $idx, attr) = SCA, HP {
+		if player($player), projVar(-1, $idx, attr) = S, HP && !root, hitByAttr(S, HP) {
+			let ret = 0;
+		} else if player($player), projVar(-1, $idx, attr) = C, HP && !root, hitByAttr(C, HP) {
+			let ret = 0;
+		} else if player($player), projVar(-1, $idx, attr) = A, HP && !root, hitByAttr(A, HP) {
+			let ret = 0;
+		}
+	}
+}
+
+#===============================================================================
+# Helper State
+#===============================================================================
+
+[StateDef 1615201920; # If this state number causes a conflict with any character let me know
+	type: A;
+	movetype: I;
+	ctrl: 0;
+	anim: -2;
+]
+
+# Run Config
+if !time {
+	call fPotSAttackDataConfig();
+	mapSet{map: "_pots_attackdata_hidetext"; value: map(_pots_attackdata_cfg_starthidden)}
+	# Wait for the first attack before counting frame data
+	mapSet{map: "_pots_attackdata_frames_reset"; value: 1}
+}
+
+# Ensure this helper is processed after the players
+assertSpecial{flag: runlast}
+
+# Converts screen positions to the text's 320x240 space
+let localCoordToScreen = (320.0 / root, localcoord x) * camerazoom;
+
+# This check prevents debug flood if all enemies are disabled or tagged out for some reason
+if numenemy {
+
+	# Check who's playing
+	if enemy, teammode = tag {
+		let player = enemy, teamleader;
+	} else if enemy, teammode = simul {
+		let player = root, p2, playerno;
+	} else {
+		let player = enemy, playerno;
+	}
+
+	# Check Combo
+	#if root, movetype = H {
+	#	mapSet{map: "_pots_attackdata_combo"; value: player($player), comboCount}
+	#}
+
+	# Check Maximum Combo
+	if player($player), comboCount > map(_pots_attackdata_maxcombo) {
+		mapSet{map: "_pots_attackdata_maxcombo"; value: player($player), comboCount}
+	}
+
+	# Check Hit Damage
+	# Increment Combo Damage
+	if root, life < map(_pots_attackdata_prevlife) {
+		mapSet{map: "_pots_attackdata_hitdamage"; value: map(_pots_attackdata_prevlife) - root, life}
+		mapAdd{map: "_pots_attackdata_combodamage_internal"; value: map(_pots_attackdata_hitdamage)}
+		mapSet{map: "_pots_attackdata_combodamage_display"; value: map(_pots_attackdata_combodamage_internal)}
+	}
+
+	# Check Maximum Damage
+	if map(_pots_attackdata_combodamage_internal) > map(_pots_attackdata_maxdamage) {
+		mapSet{map: "_pots_attackdata_maxdamage"; value: map(_pots_attackdata_combodamage_internal)}
+	}
+
+	# Reset Combo Damage
+	if root, movetype != H {
+		mapSet{map: "_pots_attackdata_combodamage_internal"; value: 0}
+	}
+
+	# Save dummy life
+	# Used for single hit damage calculation, mostly because of throws
+	# Also used for combo damage as Ikemen as of now does not keep track of total chip damage
+	mapSet{map: "_pots_attackdata_prevlife"; value: root, life}
+
+	# Check player control flags
+	# Control is removed instantly
+	# Control is given back instantly if coming out of a hurt state. This accounts for the player being able to block immediately
+	if player($player), ctrl = 0
+	|| (player($player), time <= 1 && player($player), prevstateno = [120, 155])
+	|| (player($player), time <= 1 && player($player), movetype != H && player($player), prevmovetype = H) {
+		mapSet{map: "_pots_attackdata_playerctrl"; value: player($player), ctrl}
+	}
+	if root, ctrl = 0
+	|| (root, time <= 1 && root, prevstateno = [120, 155])
+	|| (root, time <= 1 && root, movetype != H && root, prevmovetype = H) {
+		mapSet{map: "_pots_attackdata_dummyctrl"; value: root, ctrl}
+	}
+
+	# Check Frame Advantage
+	if map(_pots_attackdata_playerctrl) != map(_pots_attackdata_dummyctrl) {
+		# Unlike the other timers, this one keeps counting while the dummy is frozen and the player can act
+		if map(_pots_attackdata_playerctrl) && player($player), pausetime = 0 {
+			mapAdd{map: "_pots_attackdata_advantage_timer"; value: 1}
+		}
+		if map(_pots_attackdata_dummyctrl) && root, pausetime = 0 {
+			mapAdd{map: "_pots_attackdata_advantage_timer"; value: -1}
+		}
+		# Update display in real time
+		mapSet{map: "_pots_attackdata_advantage_display"; value: map(_pots_attackdata_advantage_timer)}
+	} else {
+		# No advantage to either side
+		mapSet{map: "_pots_attackdata_advantage_timer"; value: 0}
+	}
+	if !map(_pots_attackdata_playerctrl) && !map(_pots_attackdata_dummyctrl) {
+		# Reset display when neither player has control
+		mapSet{map: "_pots_attackdata_advantage_display"; value: 0}
+	}
+
+	# Check Starter
+	# How many frames pass between the move coming out and the dummy getting hit
+	if root, movetype = H {
+		# This flag prevents the timer from going up after the starter has already been determined
+		mapSet{map: "_pots_attackdata_starter_wait"; value: 1}
+	} else {
+		if map(_pots_attackdata_playerctrl) {
+			mapSet{map: "_pots_attackdata_starter_timer"; value: 0}
+			mapSet{map: "_pots_attackdata_starter_wait"; value: 0}
+		}
+	}
+	if player($player), movetype = A && root, movetype != H {
+		if !map(_pots_attackdata_starter_wait) && root, pausetime = 0 {
+			mapAdd{map: "_pots_attackdata_starter_timer"; value: 1}
+			mapSet{map: "_pots_attackdata_starter_display"; value: 0}
+		}
+	} else {
+		if map(_pots_attackdata_starter_timer) && map(_pots_attackdata_starter_wait) {
+			mapSet{map: "_pots_attackdata_starter_display"; value: map(_pots_attackdata_starter_timer)}
+			mapSet{map: "_pots_attackdata_starter_timer"; value: 0}
+		}
+	}
+
+	# Check Active and Recovery
+	# A frame is considered active if the player can hit with anything (helpers and projectiles included)
+	# Recovery only looks at the player's body so that fireballs display properly
+	let active = 0; # Any hitbox is out, including helpers and projectiles
+	let activePaused = 0; # The owner of the active hitbox is in hitpause
+	let rootActive = 0; # The player's own body hitbox is out
+	let rootFresh = 0; # Body hitbox has not connected yet
+	let rootIndex = 0; # Helper index of the body hitbox
+	for i = 0; player($player), numHelper; 1 {
+		if player($player), helperIndex($i), moveType != I # Chars can also hit during movetype H
+		&& player($player), helperIndex($i), animElemVar(numclsn1) > 0
+		&& (player($player), helperIndex($i), hitDefAttr = SCA, AA, AT, AP
+		|| ($i = 0 && player($player), reversalDefAttr = SCA, AA, AT, AP)) { # The body can also be active with a ReversalDef
+			if !$active {
+				let activePaused = player($player), helperIndex($i), hitPauseTime > 0;
+			}
+			let active = 1;
+			if $i = 0 # Root
+			|| (player($player), helperIndex($i), vel x = 0
+			&& player($player), helperIndex($i), vel y = 0
+			&& player($player), helperIndex($i), hitDefAttr = SCA, AA, AT) { # Guessing this helper is a body part
+				let rootActive = 1;
+				let rootIndex = $i;
+				let rootFresh = player($player), helperIndex($i), moveContact = 0;
+				let activePaused = player($player), helperIndex($i), hitPauseTime > 0;
+				break;
+			}
+		}
+	}
+	if !$active && player($player), numProj > 0 {
+		for i = 0; player($player), numProj - 1; 1 {
+			if player($player), projVar(-1, $i, projhits) > 0 {
+				let active = 1;
+				break;
+			}
+		}
+	}
+
+	# Check Meaty
+	# Count frames an attack was active before it connected
+	# Only frames where the dummy couldn't be hit by the attack count, so jump-ins in neutral aren't meaty
+	# Moving attacks must also be touching the dummy, so their travel time isn't counted
+	# The same rule applies to the player's body, helpers and fireballs
+	let projActive = 0; # A fireball or moving helper hasn't connected yet
+	let projWaiting = 0; # One of those is waiting on a dummy that can't be hit right now
+	if map(_pots_attackdata_cfg_guardlevel_meaty) && map(_pots_attackdata_cfg_guardlevel) {
+
+		# Look for a fireball or moving helper that hasn't connected yet
+		if $active {
+			# Helpers that weren't considered above are treated like fireballs
+			if player($player), numHelper > 0 {
+				for i = 1; player($player), numHelper; 1 {
+					if player($player), helperIndex($i), moveType != I
+					&& player($player), helperIndex($i), moveContact = 0
+					&& player($player), helperIndex($i), animElemVar(numclsn1) > 0
+					&& player($player), helperIndex($i), hitDefAttr = SCA, AA, AT, AP
+					&& (player($player), helperIndex($i), vel x != 0
+					|| player($player), helperIndex($i), vel y != 0
+					|| player($player), helperIndex($i), hitDefAttr != SCA, AA, AT) {
+						let projActive = 1;
+						let projCanHit = call fPotSAttackDataCanHit($player, $i);
+						if !$projCanHit {
+							# A moving helper only counts while touching the dummy
+							if player($player), helperIndex($i), vel x = 0 && player($player), helperIndex($i), vel y = 0 {
+								let projWaiting = 1;
+								break;
+							} else if player($player), helperIndex($i), clsnOverlap(clsn1, root, ID, clsn2) {
+								let projWaiting = 1;
+								break;
+							}
+						}
+					}
+				}
+			}
+			# Real projectiles get the same treatment
+			if !$projWaiting && player($player), numProj > 0 {
+				for i = 0; player($player), numProj - 1; 1 {
+					if player($player), projVar(-1, $i, projhits) > 0 {
+						let projActive = 1;
+						let projCanHit = call fPotSAttackDataProjCanHit($player, $i);
+						if !$projCanHit {
+							# A moving projectile only counts while touching the dummy
+							if player($player), projVar(-1, $i, vel x) = 0 && player($player), projVar(-1, $i, vel y) = 0 {
+								let projWaiting = 1;
+								break;
+							} else if player($player), projClsnOverlap($i, root, ID, clsn2) {
+								let projWaiting = 1;
+								break;
+							}
+						}
+					}
+				}
+			}
+		}
+
+		# When the dummy gets hit, show how many frames the attack waited and reset both counts
+		if root, movetype = H && root, gethitvar(frame) {
+			# The contact frame isn't counted because the dummy was hittable on that frame
+			# If the body hitbox had already connected (or isn't out), the fireball count is the one that matters
+			if !$rootFresh && map(_pots_attackdata_meaty_timer) > 0 {
+				mapSet{map: "_pots_attackdata_meaty_display"; value: map(_pots_attackdata_meaty_timer)}
+			} else {
+				mapSet{map: "_pots_attackdata_meaty_display"; value: map(_pots_attackdata_meaty_proj_timer)}
+			}
+			mapSet{map: "_pots_attackdata_meaty_timer"; value: 0}
+			mapSet{map: "_pots_attackdata_meaty_proj_timer"; value: 0}
+		} else {
+			# Body hitbox
+			# Counts frames it is out and hasn't connected while the dummy can't be hit by it, hitpause excluded
+			# The count holds while the dummy is hittable, so a gap before the hit doesn't wipe it
+			# A ReversalDef is a counter, so it can't be meaty
+			if $rootActive && $rootFresh && player($player), helperIndex($rootIndex), reversalDefAttr != SCA, AA, AT, AP {
+				let canHit = call fPotSAttackDataCanHit($player, $rootIndex);
+				if !$canHit && !$activePaused && player($player), pausetime = 0 && root, pausetime = 0 {
+					# A moving attack only counts while overlapping the dummy, so that travel time isn't counted as meaty
+					# This is a compromise. A moving attack against a dummy with no hurtboxes can never show as meaty
+					let bodyWaiting = 0;
+					if abs(player($player), helperIndex($rootIndex), vel x) < 1 && player($player), helperIndex($rootIndex), vel y = 0 {
+						let bodyWaiting = 1;
+					} else if player($player), helperIndex($rootIndex), clsnOverlap(clsn1, root, ID, clsn2) {
+						let bodyWaiting = 1;
+					}
+					if $bodyWaiting {
+						mapAdd{map: "_pots_attackdata_meaty_timer"; value: 1}
+					}
+				}
+			} else {
+				mapSet{map: "_pots_attackdata_meaty_timer"; value: 0}
+			}
+			# Fireballs and moving helpers
+			# Count while one can't hit the dummy, then hold until they connect or are gone
+			if $projWaiting {
+				if player($player), pausetime = 0 && root, pausetime = 0 {
+					mapAdd{map: "_pots_attackdata_meaty_proj_timer"; value: 1}
+				}
+			} else if !$projActive {
+				mapSet{map: "_pots_attackdata_meaty_proj_timer"; value: 0}
+			}
+		}
+	}
+
+	# Frames where the dummy is paused shouldn't count towards Startup
+	# Following the same logic, Active and Recovery timers also freeze
+	if player($player), pausetime = 0 && root, pausetime = 0 {
+		# Startup counts the attack frames before the first active frame
+		if map(_pots_attackdata_frames_reset) && !$active {
+			if player($player), movetype = A {
+				mapAdd{map: "_pots_attackdata_startup_timer"; value: 1}
+			} else {
+				mapSet{map: "_pots_attackdata_startup_timer"; value: 0}
+			}
+		}
+
+		let firstActive = 0;
+		if $active {
+			# First active frame of a new attack. Startup includes this frame, as in traditional frame data
+			# The player must be attacking, so later hits of a fireball don't count as a new attack
+			# Known issue: if an old fireball hits while a new attack is starting up, the new attack's Startup will be too short
+			# Known issue: if attacks are chained without the player ever regaining control, they count as one attack
+			# Startup and Active stay at the first attack's values and Recovery adds up across both
+			if map(_pots_attackdata_frames_reset)
+			&& (map(_pots_attackdata_startup_timer) > 0 || player($player), movetype = A) {
+				let firstActive = 1;
+				mapSet{map: "_pots_attackdata_startup_display"; value: map(_pots_attackdata_startup_timer) + 1}
+				mapSet{map: "_pots_attackdata_startup_timer"; value: 0}
+				mapSet{map: "_pots_attackdata_active_timer"; value: 0}
+				# A new attack ends any old fireball count, unless a fireball is still out
+				if !$projActive {
+					mapSet{map: "_pots_attackdata_meaty_proj_timer"; value: 0}
+				}
+				mapSet{map: "_pots_attackdata_recovery_timer"; value: 0}
+				mapSet{map: "_pots_attackdata_recovery_display"; value: 0}
+				mapSet{map: "_pots_attackdata_frames_reset"; value: 0}
+			}
+			# Hitpause frames are not part of the move
+			if !$activePaused {
+				mapAdd{map: "_pots_attackdata_active_timer"; value: 1}
+			}
+			mapSet{map: "_pots_attackdata_active_display"; value: map(_pots_attackdata_active_timer)}
+		}
+
+		# Recovery counts the frames after the player's own last active frame until they can act
+		# Helper and projectile hitboxes don't stop it, so a fireball counts from the frame after it appears
+		if $rootActive {
+			mapSet{map: "_pots_attackdata_recovery_timer"; value: 0}
+		} else if !$firstActive && !map(_pots_attackdata_frames_reset) && !map(_pots_attackdata_playerctrl) && player($player), hitPauseTime = 0 {
+			mapAdd{map: "_pots_attackdata_recovery_timer"; value: 1}
+			mapSet{map: "_pots_attackdata_recovery_display"; value: map(_pots_attackdata_recovery_timer)}
+		}
+	}
+
+	# The next active frame starts a new attack once the player can act and nothing is active
+	# Coming straight out of an idle state also counts, because a perfect link may never show the player having control
+	# The helper doesn't see the player's "time = 0" due to how state time is increased. So we use "time <= 1"
+	if !$active # Don't reset if a new attack already started
+	&& (map(_pots_attackdata_playerctrl) || (player($player), time <= 1 && player($player), prevstateno = [0, 20])) {
+		mapSet{map: "_pots_attackdata_frames_reset"; value: 1}
+	}
+
+	# Check Interval
+	# Counts the frames the dummy could act between the last hit or block and the next one
+	if root, movetype = H && root, gethitvar(frame) {
+		mapSet{map: "_pots_attackdata_interval_display"; value: map(_pots_attackdata_interval_timer)}
+		mapSet{map: "_pots_attackdata_interval_timer"; value: 0}
+	} else if (root, movetype = H || root, stateNo = 5120 || root, dizzy) && root, ctrl = 0 {
+		mapSet{map: "_pots_attackdata_interval_timer"; value: 0}
+	} else if root, pausetime = 0 {
+		mapAdd{map: "_pots_attackdata_interval_timer"; value: 1}
+	}
+
+	# Limit maximum interval value so it doesn't increase forever in neutral
+	if map(_pots_attackdata_interval_timer) > 9999 {
+		mapSet{map: "_pots_attackdata_interval_timer"; value: 9999}
+	}
+
+	# Check player control flags
+	# Outside of the previous situations, control is only restored after one frame of lag
+	mapSet{map: "_pots_attackdata_playerctrl"; value: player($player), ctrl}
+	mapSet{map: "_pots_attackdata_dummyctrl"; value: root, ctrl}
+
+	# Left edge of the table when it's centered on screen
+	let tableLeftX = 160 - map(_pots_attackdata_cfg_text_tablewidth) / 2.0;
+
+	# Normal X offset is measured from the screen center, like the dynamic offset
+	let textBaseOffset = $tableLeftX + map(_pots_attackdata_cfg_text_x);
+
+	# Dynamic text position
+	if map(_pots_attackdata_cfg_text_dynamic) {
+		# Dummy position in 320 wide screen space
+		let dummyX = root, screenpos x / const240p(1) * camerazoom;
+
+		# Destination for each dummy side. The offset is for the dummy on the right and is mirrored for the left
+		let dummyLeftX = $tableLeftX - map(_pots_attackdata_cfg_text_dynamic_offset);
+		let dummyRightX = $tableLeftX + map(_pots_attackdata_cfg_text_dynamic_offset);
+
+		# Side is 1 for dummy on the left, -1 for dummy on the right, 0 for not picked yet
+		if map(_pots_attackdata_hidetext) {
+			# While hidden, go back to the normal X offset and pick a fresh side next time
+			mapSet{map: "_pots_attackdata_text_side"; value: 0}
+			let targetX = $textBaseOffset;
+		} else {
+			# Switch sides only outside the dead zone so the text does not flicker
+			if map(_pots_attackdata_text_side) = 0
+			&& abs($dummyX - 160) <= map(_pots_attackdata_cfg_text_dynamic_deadzone) {
+				# When shown with the dummy near the center, use the dummy's side relative to the player
+				mapSet{map: "_pots_attackdata_text_side"; value: ifElse(root, screenpos x < player($player), screenpos x, 1, -1)}
+			} else if $dummyX < 160 - map(_pots_attackdata_cfg_text_dynamic_deadzone) {
+				mapSet{map: "_pots_attackdata_text_side"; value: 1}
+			} else if $dummyX > 160 + map(_pots_attackdata_cfg_text_dynamic_deadzone) {
+				mapSet{map: "_pots_attackdata_text_side"; value: -1}
+			}
+			let targetX = ifElse(map(_pots_attackdata_text_side) = 1, $dummyLeftX, $dummyRightX);
+		}
+
+		# Start at the normal X offset so the text does not slide in from the screen edge
+		if map(_pots_attackdata_text_init) = 0 {
+			mapSet{map: "_pots_attackdata_text_x"; value: $textBaseOffset}
+			mapSet{map: "_pots_attackdata_text_init"; value: 1}
+		}
+
+		mapAdd{map: "_pots_attackdata_text_x"; value: ($targetX - map(_pots_attackdata_text_x)) * map(_pots_attackdata_cfg_text_dynamic_speed)}
+	} else {
+		mapSet{map: "_pots_attackdata_text_x"; value: $textBaseOffset}
+	}
+
+	# Toggle text ON/OFF
+	if root, inputTime(s) = 1
+	&& root, AIlevel = 0
+	&& !(root, map(_iksys_trainingDummyControl) = 0 && root, map(_iksys_trainingButtonJam) = 7) { # Not during button jam
+		mapSet{map: "_pots_attackdata_hidetext"; value: !map(_pots_attackdata_hidetext)}
+	}
+
+	# Display text
+	# Still shown if chars disable lifebars
+	if !debugMode(lifebarhide) {
+		# Horizontal middle of the table. Used by the box and the hidden text prompt
+		let tableMidX = map(_pots_attackdata_text_x) + map(_pots_attackdata_cfg_text_tablewidth) / 2.0;
+
+		if !map(_pots_attackdata_hidetext) {
+
+			# Guard level indication
+			if map(_pots_attackdata_cfg_guardlevel) {
+				let dummyFirstHit = root, getHitVar(guarded) = 0 && root, getHitVar(hitcount) = 1;
+
+				if root, movetype = H
+				&& root, gethitvar(frame)
+				&& root, pausetime = 0 # Otherwise slow motion makes guard level indicator misbehave
+				&& ifElse(map(_pots_attackdata_cfg_guardlevel_first_only) = 1, $dummyFirstHit, 1) {
+
+					# Set dummy text velocity
+					let textVelXDummy = 0;
+					let textVelYDummy = -1;
+
+					# Set player text velocity
+					let textVelXPlayer = 0;
+					let textVelYPlayer = -1;
+
+					# Check for unblockable attacks (despite having guard flags)
+					let unguardable = 0;
+					if map(_pots_attackdata_unguardable)
+					|| cond(playerIDexist(root, getHitVar(playerID)), playerID(root, getHitVar(playerID)), isasserted(unguardable), 0) { # Not perfect
+						let unguardable = 1;
+					}
+
+					# Update text position if it's a normal hit
+					let hitter = root, getHitVar(playerID);
+					if playerIDexist($hitter)
+					&& root, gethitvar(attr) != SCA, AT
+					&& playerID($hitter), moveHitVar(frame)
+					&& abs(playerID($hitter), hitDefVar(sparkx) + playerID($hitter), hitDefVar(sparky)) > 2 { # Custom spark check. Some authors set these to 0, others to -1
+					# && cond(playerID($hitter), hitDefAttr = SCA, AA, AP, playerID($hitter), hitDefVar(sparkx) != 0 || playerID($hitter), hitDefVar(sparky) != 0, 1) {
+						mapSet{map: "_pots_attackdata_levelposy"; value: (playerID($hitter), screenpos y + playerID($hitter), hitDefVar(sparky)) * $localCoordToScreen}
+					}
+
+					# Pick guard level text and color
+					let guardText = 0; # MID
+					let guardR = 0;
+					let guardG = 255;
+					let guardB = 0;
+					# Unblockable
+					if $unguardable
+					|| root, gethitvar(guardflag) != LHA {
+						let guardR = 255;
+						let guardG = 0;
+						if root, gethitvar(attr) = SCA, AT {
+							let guardText = 6; # THROW
+						} else {
+							let guardText = 7; # NONE
+						}
+					# Air only... can happen I guess
+					} else if root, gethitvar(guardflag) = A && root, gethitvar(guardflag) != L && root, gethitvar(guardflag) != H {
+						let guardText = 5; # AIR ONLY
+						let guardR = 255;
+					# Air guard flags
+					} else if root, statetype = A && root, prevstatetype = A && root, prevmovetype != H { # Prev because of knockdown attacks
+						if root, gethitvar(guardflag) = A {
+							let guardText = 3; # AIR OK
+						} else {
+							let guardText = 4; # GROUND
+							let guardR = 255;
+						}
+					# Ground guard flags
+					} else if root, gethitvar(guardflag) != L && root, gethitvar(guardflag) = H {
+						let guardText = 1; # HIGH
+						let guardR = 255;
+					} else if root, gethitvar(guardflag) = L && root, gethitvar(guardflag) != H {
+						let guardText = 2; # LOW
+						let guardR = 255;
+					}
+					call fPotSAttackDataLevelText($guardText, 0, map(_pots_attackdata_levelposy), $textVelXDummy, $textVelYDummy, $guardR, $guardG, $guardB);
+
+					# Crossup
+					let popupLine = 1;
+					if map(_pots_attackdata_crossup)
+					&& !map(_pots_attackdata_dummy_movetype_H) # First hit only
+					&& $unguardable = 0 # Attack must be blockable
+					&& root, gethitvar(guardflag) = LHA {
+						call fPotSAttackDataLevelText(8, 0, map(_pots_attackdata_levelposy) - map(_pots_attackdata_cfg_guardlevel_linespacing), $textVelXPlayer, $textVelYPlayer, 0, 255, 0);
+						let popupLine = 2;
+					}
+
+					# Meaty
+					# Starter only. Meaties during combos can be useful, but checks produce too many useless false positives
+					if map(_pots_attackdata_cfg_guardlevel_meaty) && map(_pots_attackdata_meaty_display) > 0
+					&& !map(_pots_attackdata_dummy_movetype_H) {
+						call fPotSAttackDataLevelText(9, map(_pots_attackdata_meaty_display), map(_pots_attackdata_levelposy) - map(_pots_attackdata_cfg_guardlevel_linespacing) * $popupLine, $textVelXPlayer, $textVelYPlayer, 0, 255, 0);
+					}
+
+				}
+
+				# Reversal
+				# Shown on the first frame the player reverses one of the dummy's attacks
+				# Uses last frame's ReversalDef, since the reversal may already have moved the player to a new state
+				# TODO: Workaround. Ikemen GO doesn't set the dummy's GetHitVar(frame) on a ReversalDef, so the guard level popup can't catch it easily
+				if root, movetype = H
+				&& root, getHitVar(playerid) = player($player), ID
+				&& player($player), moveHitVar(frame)
+				&& map(_pots_attackdata_prevreversaldef)
+				&& player($player), hitDefAttr != SCA, AA, AT, AP { # An active HitDef means the hit came from it instead
+					call fPotSAttackDataLevelText(10, 0, map(_pots_attackdata_levelposy), 0, -1, 255, 0, 0);
+				}
+			}
+
+			# Background box
+			if map(_pots_attackdata_cfg_text_background) {
+				text{
+					font: F map(_pots_attackdata_cfg_font);
+					text: "|";
+					removetime: 1;
+					layerno: map(_pots_attackdata_cfg_layer);
+					align: 0;
+					localcoord: 320, 240;
+					pos: $tableMidX + map(_pots_attackdata_cfg_text_background_offset_x), map(_pots_attackdata_cfg_text_y) + map(_pots_attackdata_cfg_text_background_offset_y);
+					scale: map(_pots_attackdata_cfg_text_background_scale_x), map(_pots_attackdata_cfg_text_background_scale_y);
+					color: map(_pots_attackdata_cfg_text_background_r), map(_pots_attackdata_cfg_text_background_g), map(_pots_attackdata_cfg_text_background_b), map(_pots_attackdata_cfg_text_background_a);
+				}
+			}
+
+			# Stat lines
+			# Each shown line takes the next row
+			let line = 0;
+			if map(_pots_attackdata_cfg_show_hitdamage) {
+				call fPotSAttackDataLine(0, 0, map(_pots_attackdata_hitdamage), $line, 255, 255, 255);
+				let line = $line + 1;
+			}
+			if map(_pots_attackdata_cfg_show_combodamage) {
+				call fPotSAttackDataLine(1, 0, map(_pots_attackdata_combodamage_display), $line, 255, 255, 255);
+				let line = $line + 1;
+			}
+			if map(_pots_attackdata_cfg_show_maxdamage) {
+				call fPotSAttackDataLine(2, 0, map(_pots_attackdata_maxdamage), $line, 255, 255, 255);
+				let line = $line + 1;
+			}
+			if map(_pots_attackdata_cfg_show_maxcombo) {
+				call fPotSAttackDataLine(3, 0, map(_pots_attackdata_maxcombo), $line, 255, 255, 255);
+				let line = $line + 1;
+			}
+			# Advantage value color and sign
+			let advantageR = 255;
+			let advantageG = 255;
+			let advantageB = 255;
+			# Use color coding
+			if map(_pots_attackdata_cfg_advantage_color) {
+				if map(_pots_attackdata_advantage_display) >= 1 {
+					let advantageR = 64;
+					let advantageG = 255;
+					let advantageB = 64;
+				}
+				if map(_pots_attackdata_advantage_display) <= -1 {
+					let advantageR = 255;
+					let advantageG = 64;
+					let advantageB = 64;
+				}
+			}
+			let advantagePlus = 0;
+			if map(_pots_attackdata_advantage_display) >= 1 {
+				let advantagePlus = 1;
+			}
+			if map(_pots_attackdata_cfg_show_startup) {
+				call fPotSAttackDataLine(4, 0, map(_pots_attackdata_startup_display), $line, 255, 255, 255);
+				let line = $line + 1;
+			}
+			if map(_pots_attackdata_cfg_show_active) {
+				call fPotSAttackDataLine(5, 0, map(_pots_attackdata_active_display), $line, 255, 255, 255);
+				let line = $line + 1;
+			}
+			if map(_pots_attackdata_cfg_show_recovery) {
+				call fPotSAttackDataLine(6, 0, map(_pots_attackdata_recovery_display), $line, 255, 255, 255);
+				let line = $line + 1;
+			}
+			if map(_pots_attackdata_cfg_show_advantage) {
+				call fPotSAttackDataLine(7, $advantagePlus, map(_pots_attackdata_advantage_display), $line, $advantageR, $advantageG, $advantageB);
+				let line = $line + 1;
+			}
+			if map(_pots_attackdata_cfg_show_starter) {
+				call fPotSAttackDataLine(8, 0, map(_pots_attackdata_starter_display), $line, 255, 255, 255);
+				let line = $line + 1;
+			}
+			if map(_pots_attackdata_cfg_show_interval) {
+				call fPotSAttackDataLine(9, 0, map(_pots_attackdata_interval_display), $line, 255, 255, 255);
+				let line = $line + 1;
+			}
+		} else {
+			# Press Start indicator
+			if map(_pots_attackdata_cfg_text_shadow) {
+				let offset = map(_pots_attackdata_cfg_text_scale) * 1.0;
+				text{
+					font: F map(_pots_attackdata_cfg_font);
+					text: "Press P2 Start";
+					removetime: 1;
+					layerno: map(_pots_attackdata_cfg_layer);
+					align: 0;
+					localcoord: 320, 240;
+					pos: $tableMidX + $offset, map(_pots_attackdata_cfg_text_y) + $offset;
+					scale: map(_pots_attackdata_cfg_text_scale), map(_pots_attackdata_cfg_text_scale);
+					color: 0, 0, 0;
+				}
+			}
+			text{
+				font: F map(_pots_attackdata_cfg_font);
+				text: "Press P2 Start";
+				removetime: 1;
+				layerno: map(_pots_attackdata_cfg_layer);
+				align: 0;
+				localcoord: 320, 240;
+				pos: $tableMidX, map(_pots_attackdata_cfg_text_y);
+				scale: map(_pots_attackdata_cfg_text_scale), map(_pots_attackdata_cfg_text_scale);
+			}
+		}
+	}
+
+	# Update lagging variables for guard level checks
+	if map(_pots_attackdata_cfg_guardlevel) {
+		# Check if dummy is already in a get hit state
+		# This is more reliable than prevMoveType because of consecutive state changes
+		mapSet{map: "_pots_attackdata_dummy_movetype_H"; value: root, movetype = H}
+
+		# Check if the player had a ReversalDef active
+		mapSet{map: "_pots_attackdata_prevreversaldef"; value: player($player), reversalDefAttr = SCA, AA, AT, AP}
+
+		# Update default indicator positions
+		# We deliberately lag it because of moves that snap the players, such as throws
+		mapSet{map: "_pots_attackdata_levelposx"; value: root, screenpos x * $localCoordToScreen}
+		mapSet{map: "_pots_attackdata_levelposy"; value: (root, screenpos y + root, const(size.head.pos.y) / 2.0) * $localCoordToScreen}
+
+		# Check unguardable AssertSpecial flags in previous frame
+		let noScaGuard = 0;
+		if root, statetype = S && root, isasserted(nostandguard)
+		|| root, statetype = C && root, isasserted(nocrouchguard)
+		|| root, statetype = A && root, isasserted(noairguard) {
+			let noScaGuard = 1;
+		}
+		if $noScaGuard && root, stateno != [120, 155] && root, ctrl {
+			mapSet{map: "_pots_attackdata_unguardable"; value: 1}
+		} else {
+			mapSet{map: "_pots_attackdata_unguardable"; value: 0}
+		}
+
+		# Increase crossup timers
+		# Need this in separate blocks so they advance regardless of player ID changes
+		if map(_pots_attackdata_crossup_left) > 0 {
+			mapAdd{map: "_pots_attackdata_crossup_left"; value: 1}
+		}
+		if map(_pots_attackdata_crossup_right) > 0 {
+			mapAdd{map: "_pots_attackdata_crossup_right"; value: 1}
+		}
+
+		# Start crossup timers
+		# This method detects whether a side switch happened rather than whether a player is facing the wrong way
+		if root, p2, ID = player($player), ID {
+			if player($player), pos x - root, pos x < 0
+			&& map(_pots_attackdata_crossup_left) <= 0 {
+				mapSet{map: "_pots_attackdata_crossup_left"; value: 1}
+				mapSet{map: "_pots_attackdata_crossup_right"; value: 0}
+			}
+			if player($player), pos x - root, pos x > 0
+			&& map(_pots_attackdata_crossup_right) <= 0 {
+				mapSet{map: "_pots_attackdata_crossup_right"; value: 1}
+				mapSet{map: "_pots_attackdata_crossup_left"; value: 0}
+			}
+		}
+
+		# Set crossup flag if a side switch happened within the tolerance frames
+		if Max(map(_pots_attackdata_crossup_left), map(_pots_attackdata_crossup_right)) < map(_pots_attackdata_cfg_guardlevel_crossup_frames) {
+			mapSet{map: "_pots_attackdata_crossup"; value: 1}
+		} else {
+			mapSet{map: "_pots_attackdata_crossup"; value: 0}
+		}
+	}
+}
+
+# Safeguards
+posset{x: root, pos x; y: const240p(240)}
+assertspecial{flag: invisible; flag2: noshadow}
+if numHelper(1615201920) > 1 {
+	if helper(1615201920), ID != ID {
+		destroySelf{recursive: 1}
+	}
+}
+
+# Debug text
+displaytoclipboard{
+	text: "Player = %d, Advantage Timer = %d, Startup Timer = %d, Starter Timer = %d, Interval Timer = %d, Active Timer = %d, Recovery Timer = %d, Meaty = %d/%d, Crossup L/R = %d/%d";
+	params: ceil($player), ceil(map(_pots_attackdata_advantage_timer)), ceil(map(_pots_attackdata_startup_timer)), ceil(map(_pots_attackdata_starter_timer)), ceil(map(_pots_attackdata_interval_timer)), ceil(map(_pots_attackdata_active_timer)), ceil(map(_pots_attackdata_recovery_timer)), ceil(map(_pots_attackdata_meaty_timer)), ceil(map(_pots_attackdata_meaty_proj_timer)), ceil(map(_pots_attackdata_crossup_left)), ceil(map(_pots_attackdata_crossup_right));
+}
+appendtoclipboard{
+	text: "\nBy PotS - https://network.mugenguild.com/pots/";
+}
+
+
+#===============================================================================
+# Negative states
+#===============================================================================
+
+[StateDef -4]
+
+# Create attack data helper from player 2
+# An outside helper is used to ensure players are checked in a consistent order
+if gameMode = "training" && playerNo = 2 && !ishelper {
+	if !numHelper(1615201920) {
+		helper{
+			stateno: 1615201920;
+			ID: 1615201920;
+			name: "Attack Data Display";
+			pausemovetime: 5184000;
+			supermovetime: 5184000;
+			preserve: 1;
+		}
+	}
+}

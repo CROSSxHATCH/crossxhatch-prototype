@@ -123,6 +123,8 @@ jobs:
           if not (runtime / relay).is_file():
               raise SystemExit(f"Missing relay helper: {runtime / relay}")
 
+          release_config = Path("scripts/release-config.ini")
+          config_archive_path = "CrossHatch/save/config.ini"
           excluded = {".base-ready", ".game-overlay-manifest", "save"}
 
           def include(relative):
@@ -137,6 +139,7 @@ jobs:
                       relative = path.relative_to(runtime)
                       if include(relative):
                           archive.write(path, Path("CrossHatch") / relative)
+                  archive.write(release_config, config_archive_path)
           else:
               def archive_filter(member):
                   relative = Path(member.name).parts[1:]
@@ -145,6 +148,7 @@ jobs:
               # Preserve executable permissions and bundle symlinks.
               with tarfile.open(output / f"CrossHatch-{target}.tar.gz", "w:gz") as archive:
                   archive.add(runtime, arcname="CrossHatch", filter=archive_filter)
+                  archive.add(release_config, arcname=config_archive_path, recursive=False)
           PY
 
       - name: Upload release package
